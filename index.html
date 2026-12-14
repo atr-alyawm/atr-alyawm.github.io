@@ -943,8 +943,8 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 /* ===== الموقع والطقس المباشر (Open-Meteo) ===== */
 function getPos(){return new Promise((res,rej)=>{
   if(!navigator.geolocation)return rej(new Error('nogeo'));
-  const t=setTimeout(()=>rej(new Error('timeout')),9000);
-  try{navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p.coords)},e=>{clearTimeout(t);rej(e)},{timeout:8000,maximumAge:1800000})}
+  const t=setTimeout(()=>rej(new Error('timeout')),45000);   // وقت كافي للرد على نافذة إذن الموقع
+  try{navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p.coords)},e=>{clearTimeout(t);rej(e)},{timeout:15000,maximumAge:1800000})}
   catch(e){clearTimeout(t);rej(e)}
 })}
 async function fetchWx(lat,lon){
