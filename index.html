@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عطر اليوم</title>
+<meta name="claude:search" content="تطبيق عربي يرشّح أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس ونوع اليوم والمناسبة، ويراعي رمضان والعيد. تختار المناسبة بضغطة فتظهر بطاقة ترشيح رئيسية مع بدائل وسبب لكل عطر ومؤشرات الثبات والفوحان، وتقدر تتصفح وتبحث في مئة عطر مشهور، مع رسمة قارورة لكل عطر، وتقدر تضيف صورة حقيقية لأي عطر باللصق أو من جهازك فتطلع مكان الرسمة. واجهة فخمة بألوان العود والورد مع وضع داكن، أشبه بمستشار عطور شخصي أو دليل عطور.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6eee8;--pan:#fffaf6;--pan2:#efe2d9;--line:#e0cdc1;--ink:#24160f;--mute:#6f5a4e;--acc:#a8324f;--acc-ink:#fff;--ar:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",system-ui,sans-serif;--lat:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#130d0a;--pan:#1e1511;--pan2:#2a1d17;--line:#3b2b23;--ink:#f3e9e0;--mute:#b8a395;--acc:#ec8ea3;--acc-ink:#2b0b15}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#130d0a;--pan:#1e1511;--pan2:#2a1d17;--line:#3b2b23;--ink:#f3e9e0;--mute:#b8a395;--acc:#ec8ea3;--acc-ink:#2b0b15}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ar);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding-right:max(16px,env(safe-area-inset-right));padding-left:max(16px,env(safe-area-inset-left))}
+.lat{font-family:var(--lat)}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:4px}
+.top h1{font:700 clamp(38px,10vw,52px)/1.05 "Aref Ruqaa",var(--ar);margin:0}
+.top p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.seg{display:flex;background:var(--pan2);border-radius:999px;padding:3px;flex:none}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:600}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:6px}
+.tabs button{min-height:46px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+</style>
+<header class="top wrap">
+  <div><h1>عطر اليوم</h1><p id="today">&nbsp;</p></div>
+  <div class="seg" id="gender" role="group" aria-label="فلتر الجنس">
+    <button data-g="all" aria-pressed="true">الكل</button><button data-g="m" aria-pressed="false">رجالي</button><button data-g="f" aria-pressed="false">نسائي</button>
+  </div>
+</header>
+<nav class="tabs wrap" role="tablist">
+  <button id="tab-today" role="tab" data-act="tab" data-tab="today" aria-selected="true">ترشيحات اللحظة</button>
+  <button id="tab-all" role="tab" data-act="tab" data-tab="all" aria-selected="false">كل العطور</button>
+</nav>
+
+<style>
+.ctx{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chip{min-height:40px;padding:4px 14px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-size:15px;font-weight:500}
+.chip.ov{border-color:var(--acc);color:var(--acc)}
+.note{font-size:13.5px;color:var(--mute);margin:8px 2px 0;line-height:1.5}
+.note button{color:var(--acc);text-decoration:underline;font-size:13.5px;font-weight:600}
+.lbl{font-size:15px;font-weight:600;margin:22px 0 8px}
+.occ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.occ{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.occ button{min-height:50px;border-radius:14px;background:var(--pan);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.25;padding:4px}
+.occ button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+</style>
+<main id="v-today" class="wrap">
+  <section class="ctx" id="ctx" aria-label="الظروف الحالية، اضغط على أي واحد لتعديله"></section>
+  <p class="note" id="wx-note">نجيب الطقس الحالي…</p>
+  <h2 class="lbl">وش المناسبة؟</h2>
+  <section class="occ" id="occ">
+    <button data-occ="work">دوام</button><button data-occ="casual">طلعة كاجوال</button><button data-occ="event">عزيمة أو مناسبة</button><button data-occ="date">موعد</button><button data-occ="sport">رياضة</button><button data-occ="travel">سفر</button>
+  </section>
+
+<style>
+.hero{margin-top:18px;border-radius:26px;padding:20px;border:1px solid var(--line);overflow:hidden;background:var(--pan);background:radial-gradient(90% 75% at 12% 28%,color-mix(in srgb,var(--c1) 34%,transparent),transparent 70%),var(--pan)}
+.ht{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.hb svg{display:block;width:clamp(104px,30vw,150px);height:auto}
+.pic{display:grid;justify-items:center;gap:8px}
+.pic span{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
+.ph{display:block;aspect-ratio:2/3;object-fit:cover;border-radius:16px;box-shadow:0 10px 24px rgb(0 0 0/.3)}
+.hb .ph{width:clamp(104px,30vw,150px)}
+.credit{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.credit a{color:inherit}
+.det .big-ph{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end;margin-top:12px}
+.det .big-ph .ph{width:96px;border-radius:12px}
+.ext{display:inline-block;font-size:13.5px;color:var(--acc);font-weight:600;text-decoration:none;padding:8px 0 0}
+.rank{font-size:13.5px;color:var(--acc);font-weight:600}
+.nm{font:600 clamp(32px,8.6vw,46px)/1.02 var(--lat);margin:6px 0 4px;text-align:right}
+.br{margin:0;font-size:14.5px;color:var(--mute)}
+.br .lat{font-size:18px;color:var(--ink)}
+.bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bd span{font-size:13px;padding:3px 11px;border-radius:999px;font-weight:600;line-height:1.5}
+.ms{display:grid;gap:8px;margin-top:16px}
+.m{display:grid;grid-template-columns:4.6em auto minmax(0,1fr);align-items:center;gap:10px;font-size:14px}
+.m i{display:flex;gap:3px}
+.m b{width:20px;height:8px;border-radius:4px;background:var(--line)}
+.m b.on{background:var(--acc)}
+.m em{font-style:normal;color:var(--mute);font-size:13px}
+.why{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--pan2);font-size:15.5px;line-height:1.65}
+.why b{display:block;color:var(--acc);font-size:14px}
+.worn{margin:10px 0 0;font-size:13.5px;color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--pan);font-weight:600;font-size:15px;padding:0 10px}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.pri[aria-pressed=true]{background:var(--pan2);color:var(--acc);border-color:var(--acc)}
+.alt-h{font-size:17px;margin:28px 0 10px}
+#alts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){#alts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.alt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px;border-radius:20px;background:var(--pan);border:1px solid var(--line)}
+.alt svg{display:block;width:54px;height:auto;margin-top:4px}
+.alt .pic{align-self:start}
+.alt .ph{width:54px;border-radius:10px;margin-top:4px;box-shadow:none}
+.alt .nm{font-size:26px;margin:0}
+.alt .br .lat{font-size:16px}
+.alt .bd{margin-top:8px}
+.alt .ms{margin-top:10px;gap:4px}
+.alt .m b{width:14px;height:6px}
+.alt .why{font-size:14.5px;padding:10px 12px;margin-top:10px}
+.alt .acts,.alt .why,.alt .worn{grid-column:1/-1}
+.alt .btn{min-height:44px;font-size:14px}
+.again{display:block;margin:14px auto 0;min-height:44px;color:var(--acc);font-weight:600;text-decoration:underline}
+</style>
+  <section id="hero" aria-live="polite"></section>
+  <h2 class="alt-h">بدائل تناسب نفس اللحظة</h2>
+  <section id="alts"></section>
+  <button class="again" id="reset-skip" data-act="reset" hidden>رجّع الترشيحات الأصلية</button>
+</main>
+
+<style>
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
+.search input,.search select{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--pan);padding:0 14px;font-size:16px;width:100%}
+#count{font-size:14px;margin:12px 2px 4px}
+.it{border-bottom:1px solid var(--line)}
+.it summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;cursor:pointer;min-height:60px}
+.it summary::-webkit-details-marker{display:none}
+.th svg,.th .ph{display:block;width:34px;height:auto;border-radius:6px;box-shadow:none}
+.prow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}
+.prow button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--pan2);font-weight:600;font-size:14px}
+.it .t b{display:block;font:600 23px/1.1 var(--lat);text-align:right}
+.it .t small{font-size:13.5px;color:var(--mute)}
+.it .t small .lat{font-size:16px;color:var(--ink)}
+.pct{font-weight:700;color:var(--acc);font-size:15px}
+.det{padding:0 2px 18px}
+.notes{display:grid;gap:4px;margin-top:12px;font-size:14px}
+.notes div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px}
+.notes .lat{font-size:16.5px;text-align:right}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;font-size:13px}
+.bars.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bar span{display:flex;justify-content:space-between;color:var(--mute)}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--acc)}
+.det .acts{max-width:360px}
+</style>
+<main id="v-all" class="wrap" hidden>
+  <div class="search">
+    <input id="q" type="search" placeholder="ابحث باسم العطر أو الماركة أو نوتة…" aria-label="بحث" autocomplete="off">
+    <select id="sort" aria-label="الترتيب">
+      <option value="fit">الأنسب الآن</option>
+      <option value="name">الاسم</option>
+      <option value="year">الأحدث</option>
+    </select>
+  </div>
+  <p id="count" class="mute"></p>
+  <div id="list"></div>
+</main>
+
+<style>
+.foot{padding-top:30px;padding-bottom:max(30px,env(safe-area-inset-bottom));font-size:13px;color:var(--mute);line-height:1.6}
+.foot p{margin:0 0 6px}
+.sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;background:rgb(0 0 0/.5)}
+.sb{background:var(--pan);border-radius:24px 24px 0 0;padding:16px max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-height:82vh;overflow:auto;width:100%;max-width:640px;margin:0 auto}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh-h h3{margin:0;font-size:19px}
+.x{width:44px;height:44px;border-radius:50%;background:var(--pan2);font-size:22px;line-height:1}
+.sb h4{margin:18px 0 8px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.opts button{min-height:46px;border-radius:12px;background:var(--pan2);font-weight:600;font-size:15px;padding:4px 6px}
+.opts button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.hint{font-size:13.5px;color:var(--mute);margin:12px 0 0}
+.big{font:700 44px/1 var(--ar);text-align:center;margin:4px 0 2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px;margin:4px 0 12px}
+.wide{width:100%;margin-top:12px;flex:none}
+.steps{margin:0;padding-inline-start:1.4em;display:grid;gap:12px;font-size:15.5px;line-height:1.55}
+.go{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);margin-top:6px}
+.paste{margin-top:8px;min-height:104px;border:2px dashed var(--acc);border-radius:16px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;padding:12px;outline:none;-webkit-user-select:text;user-select:text;background:var(--pan2)}
+.paste:empty::before{content:attr(data-ph)}
+.paste.busy{pointer-events:none}.paste.busy::before{content:'نجهّز الصورة…'}
+#toast{position:fixed;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));margin:0 auto;max-width:420px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30}
+#toast.on{opacity:1;transform:none}
+</style>
+<footer class="wrap foot">
+  <p>البيانات تقريبية ومبنية على المعرفة العامة بأسلوب تصويت مجتمع Fragrantica، وليست مسحوبة منه.</p>
+  <p>الطقس المباشر من Open-Meteo عند توفره، وإلا فهو تقدير من متوسطات المدينة الشهرية أو من الموسم.</p>
+  <p>صور العطور من Wikimedia Commons وOpenverse برخص مفتوحة (CC0 وCC BY وCC BY-SA)، واسم المصوّر والرخصة تحت كل صورة. العطور اللي ما لها صورة مفتوحة تظهر برسمة قارورة توضيحية.</p>
+  <p>أسماء العطور والماركات ملك أصحابها، والتطبيق غير تابع لأي ماركة.</p>
+</footer>
+<div id="sheet" class="sheet" hidden>
+  <div class="sb" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sh-h"><h3 id="sh-t"></h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
+    <div id="sh-b"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+{
+/* =====================================================================
+   مصادر صور العطور — الترتيب: صورة برخصة مفتوحة ← Open Icecat ← رسمة القارورة
+   كل مدخل: { src, page, author, license, licenseUrl, via }
+   إذا فشل تحميل أي صورة، ترجع الرسمة تلقائياً.
+   ===================================================================== */
+/*IMAGE_SOURCES:START*/
+const IMAGE_SOURCES = {
+  "order": [
+    "open",
+    "icecat"
+  ],
+  "open": {
+    "dior-sauvage": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Dior_Sauvage_Verpackung.jpg/500px-Dior_Sauvage_Verpackung.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Dior_Sauvage_Verpackung.jpg",
+      "author": "DYVER",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "yves-saint-laurent-y-eau-de-parfum": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Yves_Saint_Laurent_Y_-_1.jpg/500px-Yves_Saint_Laurent_Y_-_1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Yves_Saint_Laurent_Y_-_1.jpg",
+      "author": "DYVER",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "versace-eros": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/VersaceEros121.jpg/500px-VersaceEros121.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:VersaceEros121.jpg",
+      "author": "Benny191",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "jean-paul-gaultier-ultra-male": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Jean-Paul_Gaultier_Ultra_Male.jpg/500px-Jean-Paul_Gaultier_Ultra_Male.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Jean-Paul_Gaultier_Ultra_Male.jpg",
+      "author": "Amin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "hermes-terre-d-hermes": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Terre_d%E2%80%99Herm%C3%A8s_%28cropped%29.JPG/500px-Terre_d%E2%80%99Herm%C3%A8s_%28cropped%29.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Terre_d%E2%80%99Herm%C3%A8s_(cropped).JPG",
+      "author": "IDiamond",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "via": "Wikimedia Commons"
+    },
+    "chanel-coco-mademoiselle-edp": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Coco_mademoiselle.jpg/500px-Coco_mademoiselle.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Coco_mademoiselle.jpg",
+      "author": "Brownchl",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "via": "Wikimedia Commons"
+    },
+    "yves-saint-laurent-black-opium-edp": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Black_opium.jpg/500px-Black_opium.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Black_opium.jpg",
+      "author": "Dsuarez04",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "prada-paradoxe": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/2023_Woda_perfumowana_Prada_Paradoxe_%282%29.jpg/500px-2023_Woda_perfumowana_Prada_Paradoxe_%282%29.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:2023_Woda_perfumowana_Prada_Paradoxe_(2).jpg",
+      "author": "Jacek Halicki",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "via": "Wikimedia Commons"
+    },
+    "dolce-gabbana-light-blue": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Light_blue.jpg/500px-Light_blue.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Light_blue.jpg",
+      "author": "Bruce The Deus",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "via": "Wikimedia Commons"
+    },
+    "marc-jacobs-daisy": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Daisy_by_Marc_Jacobs.jpg/500px-Daisy_by_Marc_Jacobs.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Daisy_by_Marc_Jacobs.jpg",
+      "author": "Mycatkins",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "via": "Wikimedia Commons"
+    },
+    "le-labo-santal-33": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Le_Labo_Santal_33_in_a_50_milliliter_bottle_%28cropped%29.jpg/500px-Le_Labo_Santal_33_in_a_50_milliliter_bottle_%28cropped%29.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Le_Labo_Santal_33_in_a_50_milliliter_bottle_(cropped).jpg",
+      "author": "The Honest Channel",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "via": "Wikimedia Commons"
+    },
+    "acqua-di-parma-colonia": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Acqua_di_Parma_Colonia.jpg/500px-Acqua_di_Parma_Colonia.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Acqua_di_Parma_Colonia.jpg",
+      "author": "Freud",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "via": "Wikimedia Commons"
+    },
+    "dior-j-adore-edp": {
+      "src": "https://live.staticflickr.com/8361/8324720362_11784624ee_z.jpg",
+      "page": "https://www.flickr.com/photos/91635593@N05/8324720362",
+      "author": "Martina Griffi",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "via": "Flickr عبر Openverse"
+    },
+    "creed-aventus": {
+      "src": "https://live.staticflickr.com/4277/35154608906_ac0d1d985d_z.jpg",
+      "page": "https://www.flickr.com/photos/24326549@N04/35154608906",
+      "author": "Alan Abdulqader Saeed Farhadi",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "via": "Flickr عبر Openverse"
+    },
+    "chloe-chloe-eau-de-parfum": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Chloe_perfume_-_Felipe_Valduga.jpg/500px-Chloe_perfume_-_Felipe_Valduga.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Chloe_perfume_-_Felipe_Valduga.jpg",
+      "author": "Felipe Valduga",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "via": "Wikimedia Commons"
+    },
+    "hermes-un-jardin-sur-le-nil": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Herm%C3%A8s_Jardin_sur_le_Nil.jpg/500px-Herm%C3%A8s_Jardin_sur_le_Nil.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Herm%C3%A8s_Jardin_sur_le_Nil.jpg",
+      "author": "Kiên Fragrance",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "via": "Wikimedia Commons"
+    }
+  },
+  "icecat": {}
+};
+/*IMAGE_SOURCES:END*/
+
+/* =====================================================================
+   الأوزان والإعدادات — كل شي قابل للتعديل هنا
+   ===================================================================== */
+const WEIGHTS = {
+  season: 1.0,        // ملاءمة الموسم (تصويت المجتمع)
+  temperature: 1.5,   // الحر يرفع المنعش والخفيف، والبرد يرفع الدافئ والثقيل
+  humidity: 0.9,      // الرطوبة العالية مع الحر تعاقب الثقيل
+  timeOfDay: 1.0,     // الصباح للنظيف، والليل للأعمق والأحلى
+  occasion: 1.6,      // المناسبة المختارة
+  hijri: 1.0,         // نهار رمضان / ليالي رمضان / العيد
+  longevity: 0.25,    // مكافأة بسيطة للثبات (تزيد في السفر والعزايم)
+  genderMatch: 0.3,   // مكافأة بسيطة للعطر المطابق للفلتر (رجالي/نسائي) على عطور الجنسين
+  rotation: { penalty: 2.0, days: 5 },              // تنزيل العطر اللي لبسته خلال آخر X أيام
+  diversity: { sameAccord: 0.35, sameBrand: 0.3 },  // تنويع البدائل بينها
+  altGap: 2.2,        // أقصى فرق بين الأول والبديل الرابع والخامس
+  temp: { neutral: 22, span: 14 },                  // 22° محايد، و±14° أقصى تأثير
+  humid: { from: 50, span: 35, minTemp: 18 },       // الرطوبة تبدأ تأثر فوق 50% وفوق 18°
+};
+
+/* المناسبات: كيف تفضّل كل مناسبة صفات العطر
+   sil: الفوحان المثالي (1-4) · tol: التسامح · maxStr: أقصى قوة مريحة
+   clean/deep/sexy/lux/heavy: معاملات صفات الـ accords · lon: أهمية الثبات */
+const OCCASIONS = {
+  work:   { sil: 2,   tol: 1,   maxStr: 3,   clean: .6,  deep: -.3, sexy: 0,   lux: 0,   heavy: -.5,  lon: .3 },
+  casual: { sil: 2.5, tol: 1.3, maxStr: 4,   clean: .2,  deep: 0,   sexy: .2,  lux: -.1, heavy: -.1,  lon: .1 },
+  event:  { sil: 3.3, tol: 1,   maxStr: 5,   clean: -.3, deep: .3,  sexy: .1,  lux: 1,   heavy: .2,   lon: .5 },
+  date:   { sil: 2.8, tol: 1,   maxStr: 4.5, clean: -.2, deep: .4,  sexy: 1,   lux: .2,  heavy: 0,    lon: .3 },
+  sport:  { sil: 1.3, tol: .8,  maxStr: 2,   clean: 1,   deep: -.7, sexy: -.2, lux: -.3, heavy: -1.2, lon: 0 },
+  travel: { sil: 2,   tol: 1,   maxStr: 3.5, clean: .4,  deep: 0,   sexy: .1,  lux: 0,   heavy: -.3,  lon: .7 },
+};
+
+/* الـ accords: [الاسم، الصفة، اللون، حر، نظافة، عمق، جاذبية، فخامة، ثقل] — القيم من -1 إلى 1 */
+const ACC = {
+  'citrus':       ['حمضيات','حمضي','#f2cf3a', 1, 1, -.6, -.2, 0, 0],
+  'fresh':        ['منعش','منعش','#9fe3d3', .9, 1, -.6, -.2, 0, 0],
+  'aquatic':      ['مائي','مائي','#5ab4e6', 1, .9, -.7, -.3, -.2, 0],
+  'green':        ['أخضر','أخضر','#6fbf4a', .8, .9, -.5, -.3, 0, .1],
+  'aromatic':     ['أعشاب عطرية','عشبي','#5f9e8f', .5, .7, -.1, .1, .1, .2],
+  'lavender':     ['لافندر','بالخزامى','#a68ad8', .2, .6, .1, .2, 0, .3],
+  'fresh spicy':  ['توابل منعشة','متبّل منعش','#9cc95c', .5, .6, 0, .2, .1, .2],
+  'warm spicy':   ['توابل دافئة','متبّل دافئ','#c4532c', -.8, -.4, .7, .6, .5, .7],
+  'woody':        ['خشبي','خشبي','#8a5a3b', 0, .2, .3, .3, .3, .4],
+  'amber':        ['عنبر','عنبري','#d9822b', -.8, -.4, .8, .7, .6, .8],
+  'oud':          ['عود','عودي','#5e3a28', -.7, -.5, .8, .4, 1, .9],
+  'vanilla':      ['فانيلا','بالفانيلا','#efdcae', -.7, -.3, .7, .8, .3, .7],
+  'sweet':        ['حلو','حلو','#ec6f98', -.5, -.3, .6, .6, .1, .6],
+  'leather':      ['جلد','جلدي','#6b4433', -.7, -.4, .8, .6, .7, .8],
+  'fruity':       ['فواكه','فواكهي','#f2645b', .4, .3, -.1, .3, 0, .3],
+  'floral':       ['زهور','زهري','#f2a4c2', .3, .4, 0, .3, .3, .3],
+  'white floral': ['زهور بيضاء','بالزهور البيضاء','#f3eee4', .1, .2, .3, .6, .5, .6],
+  'rose':         ['ورد','وردي','#d94f72', 0, .2, .3, .5, .7, .5],
+  'powdery':      ['بودري','بودري','#e6c9d6', -.2, .5, .2, .3, .3, .4],
+  'musky':        ['مسك','مسكي','#d6cfe6', .2, .8, .2, .5, .2, .2],
+  'smoky':        ['دخاني','دخاني','#7f7b78', -.8, -.6, .9, .3, .6, .9],
+  'caramel':      ['كراميل','بالكراميل','#c27a34', -.8, -.5, .8, .6, .1, .8],
+  'coffee':       ['قهوة','بالقهوة','#6f4a35', -.6, -.3, .7, .6, .2, .7],
+  'tobacco':      ['تبغ','تبغي','#9b6a3a', -.9, -.6, .9, .6, .6, .9],
+  'iris':         ['سوسن','بالسوسن','#b6a3df', 0, .6, .3, .3, .6, .3],
+  'patchouli':    ['باتشولي','بالباتشولي','#7d6c3c', -.4, -.2, .6, .5, .4, .6],
+  'lactonic':     ['حليبي','حليبي ناعم','#f4ecdc', -.2, .2, .4, .5, .1, .5],
+  'honey':        ['عسل','عسلي','#e3a51f', -.6, -.3, .7, .5, .3, .7],
+  'coconut':      ['جوز هند','بجوز الهند','#f5efe2', .5, .1, 0, .4, 0, .4],
+  'salty':        ['مالح بحري','مالح بحري','#a6d3e0', .8, .6, -.3, .3, 0, .1],
+  'boozy':        ['كحولي','كحولي دافئ','#a3413a', -.8, -.5, .9, .7, .5, .8],
+  'incense':      ['بخور','بخوري','#9b9188', -.5, -.2, .8, .2, .9, .7],
+  'almond':       ['لوز','باللوز','#e3cba0', -.4, -.1, .5, .5, .2, .5],
+  'tea':          ['شاي','بالشاي','#b5a35e', .6, .7, -.1, 0, .4, .2],
+  'earthy':       ['ترابي','ترابي','#8c7a52', .2, .3, .2, .1, .2, .4],
+};
+const NICHE = new Set(['Creed','Parfums de Marly','Maison Francis Kurkdjian','Le Labo','Byredo','Initio','Xerjoff','Nishane','Mancera','Montale','Kilian','Amouage','Louis Vuitton','Tom Ford']);
+const ARAB = new Set(['Lattafa','Armaf','Arabian Oud','Ajmal','Rasasi','Al Haramain','Afnan','Swiss Arabian']);
+
+/* =====================================================================
+   قاعدة البيانات — 100 عطر (قيم تقريبية بأسلوب تصويت Fragrantica)
+   [الاسم، الماركة، السنة، الجنس m/f/u، accords، top، heart، base،
+    [ربيع، صيف، خريف، شتاء] 0-100، [نهار، ليل] 0-100،
+    الثبات 1-5، الفوحان 1-4، القوة 1-5]
+   ===================================================================== */
+const RAW = [
+["Sauvage","Dior",2015,"m","fresh spicy|amber|citrus|aromatic|woody","Calabrian bergamot, Pepper","Sichuan pepper, Lavender, Geranium, Elemi","Ambroxan, Cedar, Labdanum",[80,78,65,48],[95,58],4,3,3],
+["Sauvage Elixir","Dior",2021,"m","warm spicy|fresh spicy|lavender|amber|woody","Grapefruit, Cinnamon, Nutmeg, Cardamom","Lavender","Licorice, Sandalwood, Amber, Patchouli, Vetiver",[45,22,85,95],[55,90],5,4,5],
+["Bleu de Chanel EDP","Chanel",2014,"m","citrus|amber|woody|aromatic|fresh spicy","Grapefruit, Lemon, Mint, Pink pepper","Ginger, Nutmeg, Jasmine","Incense, Sandalwood, Cedar, Labdanum",[80,65,72,55],[90,62],4,3,3],
+["Y Eau de Parfum","Yves Saint Laurent",2018,"m","fresh spicy|aromatic|amber|fruity|woody","Apple, Ginger, Bergamot","Sage, Juniper berries, Geranium","Amberwood, Tonka bean, Cedar, Vetiver, Olibanum",[82,62,72,52],[85,65],4,3,3],
+["La Nuit de L'Homme","Yves Saint Laurent",2009,"m","fresh spicy|lavender|aromatic|warm spicy|woody","Cardamom","Lavender, Cedar, Bergamot","Vetiver, Caraway",[60,25,85,80],[35,95],2,2,2],
+["MYSLF","Yves Saint Laurent",2023,"m","white floral|citrus|woody|aromatic|musky","Calabrian bergamot","Orange blossom","Ambrofix, Patchouli",[85,65,60,40],[88,55],3,3,3],
+["Eros","Versace",2012,"m","vanilla|aromatic|fresh|sweet|amber","Mint, Green apple, Lemon","Tonka bean, Ambroxan, Geranium","Vanilla, Cedar, Vetiver, Oakmoss",[55,30,75,80],[45,90],4,3,4],
+["Dylan Blue","Versace",2016,"m","citrus|aromatic|fresh spicy|aquatic|amber","Calabrian bergamot, Grapefruit, Fig leaves, Water notes","Violet leaf, Black pepper, Ambroxan, Papyrus","Mineral notes, Incense, Tonka bean, Saffron, Musk",[80,70,62,45],[88,55],4,3,3],
+["Le Male Elixir","Jean Paul Gaultier",2023,"m","vanilla|honey|lavender|tobacco|sweet","Lavender, Mint","Vanilla, Benzoin","Honey, Tonka bean, Tobacco",[40,15,85,98],[35,95],5,4,5],
+["Ultra Male","Jean Paul Gaultier",2015,"m","vanilla|sweet|fruity|lavender|warm spicy","Pear, Lavender, Mint, Bergamot","Cinnamon, Clary sage, Caraway","Black vanilla, Amber, Patchouli, Cedar",[45,18,85,92],[35,95],4,4,4],
+["Le Beau Le Parfum","Jean Paul Gaultier",2022,"m","coconut|sweet|amber|woody|fruity","Pineapple, Iris, Cypress, Ginger","Coconut","Tonka bean, Sandalwood, Ambergris",[70,72,60,45],[70,75],4,3,4],
+["Acqua di Giò Profondo","Giorgio Armani",2020,"m","aquatic|citrus|aromatic|salty|fresh spicy","Sea notes, Bergamot, Green mandarin","Rosemary, Lavender, Cypress, Mastic","Mineral notes, Musk, Patchouli, Amber",[80,92,45,25],[95,40],3,3,2],
+["Stronger With You Intensely","Giorgio Armani",2019,"m","vanilla|amber|sweet|caramel|warm spicy","Pink pepper, Juniper, Mandarin","Toffee, Cinnamon, Lavender, Sage","Vanilla, Tonka bean, Amber, Suede",[40,12,85,98],[35,95],5,3,5],
+["Luna Rossa Carbon","Prada",2017,"m","aromatic|lavender|fresh spicy|citrus|musky","Bergamot, Pepper","Lavender, Metallic notes, Water notes","Ambroxan, Patchouli",[82,70,62,40],[90,50],3,3,3],
+["Uomo Born in Roma","Valentino",2019,"m","salty|aromatic|woody|fresh spicy|earthy","Mineral notes, Violet leaf","Salt, Sage, Ginger","Vetiver, Woody notes",[78,62,68,48],[80,65],4,3,3],
+["Dior Homme Intense","Dior",2011,"m","iris|powdery|woody|lavender|earthy","Lavender","Iris, Ambrette, Pear","Vetiver, Cedar",[55,20,85,90],[55,85],4,3,3],
+["Allure Homme Sport","Chanel",2004,"m","citrus|aromatic|fresh spicy|musky|aquatic","Orange, Blood mandarin, Sea notes, Aldehydes","Pepper, Neroli, Cedar","Tonka bean, Vanilla, White musk, Vetiver, Amber",[85,90,50,30],[95,40],3,3,2],
+["Gentleman Eau de Parfum","Givenchy",2018,"m","iris|warm spicy|vanilla|powdery|woody","Black pepper","Iris, Lavender","Black vanilla, Patchouli",[50,20,88,88],[45,88],4,3,4],
+["The Most Wanted Parfum","Azzaro",2022,"m","warm spicy|vanilla|woody|amber|sweet","Ginger","Woody notes","Bourbon vanilla",[45,18,85,95],[35,95],4,4,4],
+["Explorer","Montblanc",2019,"m","woody|fresh spicy|earthy|citrus|leather","Bergamot, Pink pepper, Clary sage","Vetiver, Leather","Ambroxan, Akigalawood, Patchouli, Cacao",[80,62,72,52],[85,62],4,3,3],
+["Terre d'Hermès","Hermès",2006,"m","citrus|woody|earthy|fresh spicy|salty","Orange, Grapefruit","Pepper, Pelargonium, Flint","Vetiver, Cedar, Patchouli, Benzoin",[80,70,70,45],[92,50],4,3,3],
+["Bad Boy","Carolina Herrera",2019,"m","warm spicy|sweet|woody|aromatic|amber","White pepper, Black pepper, Bergamot","Sage, Cedar","Tonka bean, Cacao, Amberwood",[55,25,85,85],[45,88],4,3,4],
+["Invictus Victory Elixir","Rabanne",2023,"m","vanilla|amber|warm spicy|sweet|incense","Cardamom, Pink pepper","Incense, Lavender","Vanilla, Tonka bean, Patchouli",[40,15,85,95],[35,95],5,4,5],
+["Imagination","Louis Vuitton",2021,"m","citrus|tea|fresh spicy|woody|aromatic","Citron, Calabrian bergamot, Sicilian orange","Neroli, Ginger, Ceylon cinnamon","Black tea, Ambroxan, Guaiac wood, Olibanum",[85,80,55,35],[95,45],4,3,3],
+["Noir Extreme","Tom Ford",2015,"m","warm spicy|sweet|vanilla|amber|lactonic","Cardamom, Nutmeg, Mandarin, Saffron","Kulfi, Rose, Orange blossom, Jasmine","Vanilla, Amber, Sandalwood",[40,12,85,92],[30,95],4,3,4],
+["Coco Mademoiselle EDP","Chanel",2001,"f","citrus|patchouli|rose|woody|musky","Orange, Mandarin, Bergamot","Rose, Jasmine, Mimosa","Patchouli, Vetiver, White musk, Vanilla",[80,50,72,60],[80,68],4,3,3],
+["Chance Eau Tendre","Chanel",2010,"f","fruity|floral|citrus|musky|fresh","Grapefruit, Quince","Hyacinth, Jasmine","White musk, Iris, Amber, Cedar",[92,78,50,30],[95,40],3,2,2],
+["Miss Dior EDP","Dior",2021,"f","rose|floral|fruity|powdery|musky","Iris, Peony, Lily-of-the-valley","Centifolia rose, Peach, Apricot","Tonka bean, Musk, Sandalwood",[92,60,55,35],[90,55],3,3,3],
+["J'adore EDP","Dior",1999,"f","white floral|fruity|floral|rose|musky","Pear, Melon, Magnolia, Peach, Mandarin","Jasmine, Lily-of-the-valley, Tuberose, Rose","Musk, Vanilla, Cedar",[88,65,55,40],[88,55],4,3,3],
+["Libre EDP","Yves Saint Laurent",2019,"f","lavender|white floral|vanilla|citrus|amber","Lavender, Mandarin, Black currant","Lavender, Orange blossom, Jasmine","Vanilla, Musk, Cedar, Ambergris",[70,35,80,70],[60,80],5,3,4],
+["Black Opium EDP","Yves Saint Laurent",2014,"f","coffee|vanilla|sweet|white floral|warm spicy","Pear, Pink pepper, Orange blossom","Coffee, Jasmine, Bitter almond, Licorice","Vanilla, Patchouli, Cedar, Cashmere wood",[45,15,85,95],[30,95],4,3,4],
+["La Vie Est Belle","Lancôme",2012,"f","sweet|vanilla|fruity|powdery|caramel","Black currant, Pear","Iris, Jasmine, Orange blossom","Praline, Vanilla, Patchouli, Tonka bean",[55,20,82,88],[50,85],5,4,5],
+["Idôle","Lancôme",2019,"f","rose|musky|citrus|fruity|floral","Bergamot, Pear, Pink pepper","Rose, Jasmine","Vanilla, White musk, Patchouli",[90,65,55,35],[92,45],3,2,2],
+["Good Girl","Carolina Herrera",2016,"f","white floral|sweet|vanilla|almond|warm spicy","Almond, Coffee, Bergamot","Tuberose, Jasmine sambac, Orange blossom","Tonka bean, Cacao, Vanilla, Sandalwood",[50,20,85,90],[35,92],4,4,4],
+["Born in Roma Donna","Valentino",2019,"f","vanilla|white floral|sweet|woody|fruity","Black currant, Pink pepper, Bergamot","Jasmine sambac, Jasmine","Bourbon vanilla, Cashmeran, Guaiac wood",[65,30,82,80],[55,85],4,3,4],
+["Paradoxe","Prada",2022,"f","amber|white floral|musky|citrus|vanilla","Pear, Neroli, Bergamot, Mandarin","Neroli, Jasmine, Orange blossom","Amber, Bourbon vanilla, White musk, Benzoin",[78,45,72,55],[70,72],4,3,3],
+["My Way","Giorgio Armani",2020,"f","white floral|citrus|vanilla|musky|floral","Bergamot, Orange blossom","Tuberose, Jasmine","Vanilla, White musk, Cedar",[88,62,58,40],[85,55],4,3,3],
+["Gucci Bloom","Gucci",2017,"f","white floral|floral|green|powdery|musky","Rangoon creeper","Jasmine, Tuberose","Orris root",[92,65,50,30],[85,55],4,3,3],
+["Flora Gorgeous Gardenia","Gucci",2021,"f","white floral|fruity|sweet|floral|musky","Red berries, Pear blossom","Gardenia, Jasmine, Frangipani","Brown sugar, Patchouli",[90,60,50,35],[85,55],3,3,3],
+["Flowerbomb","Viktor&Rolf",2005,"f","sweet|floral|rose|patchouli|powdery","Tea, Bergamot, Osmanthus","Orchid, Jasmine, Freesia, Rose","Patchouli, Musk, Vanilla",[75,30,78,70],[60,82],5,4,4],
+["Alien","Mugler",2005,"f","white floral|amber|woody|musky|powdery","Jasmine sambac","Cashmeran","White amber",[55,25,80,88],[40,90],5,4,5],
+["Goddess","Burberry",2023,"f","vanilla|lavender|aromatic|sweet|powdery","Lavender","Lavender, Ginger","Vanilla, Cacao",[70,30,82,80],[60,82],4,3,4],
+["Light Blue","Dolce&Gabbana",2001,"f","citrus|fruity|fresh|woody|musky","Sicilian lemon, Apple, Cedar, Bellflower","Bamboo, Jasmine, White rose","Cedar, Musk, Amber",[88,95,35,15],[95,35],3,2,2],
+["Daisy","Marc Jacobs",2007,"f","fruity|floral|green|fresh|musky","Strawberry, Violet leaf, Grapefruit","Gardenia, Violet, Jasmine","Musk, Vanilla, White woods",[95,72,45,25],[95,35],3,2,2],
+["L'Interdit EDP","Givenchy",2018,"f","white floral|patchouli|earthy|sweet|woody","Pear, Bergamot","Orange blossom, Jasmine sambac, Tuberose","Patchouli, Vetiver, Ambroxan, Vanilla",[70,30,82,75],[55,85],4,3,4],
+["Cloud","Ariana Grande",2018,"f","sweet|coconut|lactonic|vanilla|musky","Lavender, Pear, Bergamot","Coconut, Praline, Vanilla orchid","Musk, Woody notes",[78,55,65,55],[65,70],4,3,3],
+["Vanilla 28","Kayali",2018,"f","vanilla|sweet|amber|caramel|musky","Vanilla orchid","Brown sugar, Tonka bean","Amber, Musk",[50,20,85,92],[45,88],4,3,4],
+["Chloé Eau de Parfum","Chloé",2008,"f","rose|powdery|floral|fresh|fruity","Peony, Lychee, Freesia","Rose, Lily-of-the-valley, Magnolia","Cedar, Amber",[95,55,50,35],[92,45],3,3,3],
+["Aventus","Creed",2010,"m","fruity|woody|smoky|citrus|musky","Pineapple, Bergamot, Black currant, Apple","Birch, Patchouli, Jasmine, Rose","Musk, Oakmoss, Ambergris, Vanilla",[85,80,62,42],[90,55],4,3,3],
+["Silver Mountain Water","Creed",1995,"u","citrus|tea|fresh|green|musky","Bergamot, Mandarin","Green tea, Black currant","Musk, Petitgrain, Sandalwood, Galbanum",[85,92,40,22],[95,35],3,2,2],
+["Layton","Parfums de Marly",2016,"m","vanilla|fruity|warm spicy|lavender|woody","Apple, Lavender, Bergamot, Mandarin","Geranium, Violet, Jasmine","Vanilla, Cardamom, Sandalwood, Pepper, Guaiac wood",[55,25,90,85],[45,90],5,4,4],
+["Herod","Parfums de Marly",2012,"m","tobacco|vanilla|warm spicy|sweet|woody","Cinnamon, Pepperwood","Tobacco leaf, Osmanthus, Incense","Vanilla, Cypriol, Musk, Labdanum, Cedar",[40,10,88,95],[30,95],5,3,4],
+["Althaïr","Parfums de Marly",2023,"m","vanilla|sweet|warm spicy|amber|powdery","Orange blossom, Cinnamon, Cardamom, Bergamot","Elemi","Bourbon vanilla, Praline, Musk, Guaiac wood, Ambroxan",[50,20,88,92],[40,92],5,4,4],
+["Greenley","Parfums de Marly",2020,"m","green|citrus|fruity|woody|fresh","Green apple, Bergamot, Mandarin","Violet leaf, Cashmeran","Cedar, Oakmoss",[92,78,50,30],[95,40],4,3,3],
+["Delina","Parfums de Marly",2017,"f","rose|fruity|sweet|powdery|musky","Lychee, Rhubarb, Bergamot, Nutmeg","Turkish rose, Peony, Vanilla","Cashmeran, Incense, Vetiver",[88,45,68,55],[80,65],5,4,4],
+["Baccarat Rouge 540","Maison Francis Kurkdjian",2015,"u","amber|woody|warm spicy|sweet","Saffron, Jasmine","Amberwood, Ambergris","Fir resin, Cedar",[72,45,82,80],[60,85],5,4,4],
+["Grand Soir","Maison Francis Kurkdjian",2016,"u","amber|vanilla|warm spicy|sweet|woody","Labdanum","Benzoin, Tonka bean","Amber, Vanilla",[35,10,85,98],[25,95],5,4,5],
+["Aqua Universalis","Maison Francis Kurkdjian",2009,"u","citrus|musky|fresh|white floral|woody","Bergamot, Lemon","Lily-of-the-valley","Musk, Woody notes",[88,92,40,20],[95,35],3,2,2],
+["Santal 33","Le Labo",2011,"u","woody|leather|powdery|aromatic|warm spicy","Cardamom, Iris, Violet","Ambrox, Australian sandalwood, Papyrus","Cedar, Leather",[72,50,82,70],[70,72],4,3,3],
+["Another 13","Le Labo",2010,"u","musky|amber|woody|fruity|earthy","Pear, Citrus","Ambrette, Jasmine","Ambroxan, Moss, Musk",[82,72,65,45],[85,55],4,2,2],
+["Gypsy Water","Byredo",2008,"u","woody|citrus|aromatic|fresh spicy|vanilla","Bergamot, Lemon, Pepper, Juniper","Incense, Pine needles, Orris","Amber, Vanilla, Sandalwood",[82,62,72,45],[85,55],3,2,2],
+["Mojave Ghost","Byredo",2014,"u","woody|powdery|musky|floral|fruity","Ambrette, Sapodilla","Magnolia, Violet, Sandalwood","Amber, Cedar, Musk",[82,62,70,45],[85,55],3,2,2],
+["Oud for Greatness","Initio",2018,"u","oud|warm spicy|woody|lavender|musky","Saffron, Nutmeg, Lavender","Agarwood","Patchouli, Musk",[55,30,80,92],[45,90],5,4,5],
+["Side Effect","Initio",2016,"u","tobacco|boozy|vanilla|warm spicy|sweet","Rum","Tobacco, Cinnamon","Vanilla, Hedione",[35,8,85,98],[25,95],5,4,5],
+["Naxos","Xerjoff",2015,"u","honey|tobacco|lavender|vanilla|sweet","Lavender, Bergamot, Lemon","Honey, Cinnamon, Cashmeran, Jasmine sambac","Tobacco leaf, Vanilla, Tonka bean",[55,20,88,90],[45,90],5,3,4],
+["Erba Pura","Xerjoff",2019,"u","fruity|sweet|citrus|musky|vanilla","Sicilian orange, Calabrian bergamot, Lemon","Fruity notes","White musk, Madagascar vanilla, Amber",[82,62,62,45],[72,68],5,4,4],
+["Hacivat","Nishane",2017,"u","fruity|citrus|woody|earthy|fresh","Pineapple, Grapefruit, Bergamot","Patchouli, Cedar, Jasmine","Oakmoss, Woody notes",[88,85,58,35],[90,50],5,3,4],
+["Ani","Nishane",2019,"u","vanilla|warm spicy|citrus|fresh spicy|sweet","Bergamot, Ginger, Pink pepper, Cardamom","Black currant, Turkish rose","Vanilla, Benzoin, Sandalwood, Ambergris",[65,30,85,88],[50,88],5,4,4],
+["Cedrat Boisé","Mancera",2011,"u","citrus|fruity|woody|leather|fresh spicy","Sicilian lemon, Black currant, Bergamot, Spicy notes","Patchouli, Jasmine","Leather, Sandalwood, Vanilla, Oakmoss, White musk",[85,80,62,40],[88,55],5,3,4],
+["Arabians Tonka","Montale",2017,"u","oud|rose|sweet|warm spicy|amber","Saffron, Bergamot","Oud, Bulgarian rose","Tonka bean, Sugar, Amber, Musk",[40,12,82,98],[30,95],5,4,5],
+["Ombre Nomade","Louis Vuitton",2018,"u","oud|smoky|rose|fruity|incense","Raspberry, Benzoin, Geranium","Oud, Rose, Incense","Birch, Amber",[35,10,82,98],[30,95],5,4,5],
+["By the Fireplace","Maison Margiela",2015,"u","smoky|vanilla|sweet|woody|warm spicy","Pink pepper, Orange blossom, Clove","Chestnut, Guaiac wood, Juniper","Vanilla, Peru balsam, Cashmeran",[30,8,85,98],[40,90],4,3,4],
+["Jazz Club","Maison Margiela",2013,"m","boozy|tobacco|vanilla|sweet|warm spicy","Pink pepper, Neroli, Lemon","Rum, Vetiver, Clary sage","Tobacco leaf, Vanilla, Styrax",[40,10,85,92],[30,92],3,2,3],
+["Lazy Sunday Morning","Maison Margiela",2013,"u","musky|powdery|fresh|white floral|iris","Aldehydes, Pear, Lily-of-the-valley","Orange blossom, Iris, Rose","White musk, Ambrette, Patchouli",[92,70,52,35],[92,40],3,2,2],
+["Angels' Share","Kilian",2020,"u","boozy|warm spicy|vanilla|sweet|woody","Cognac","Cinnamon, Tonka bean, Oak","Praline, Vanilla, Sandalwood",[40,10,88,95],[35,92],4,3,4],
+["Love, Don't Be Shy","Kilian",2007,"f","sweet|vanilla|caramel|white floral|citrus","Pink pepper, Neroli, Bergamot","Orange blossom, Rose, Iris","Vanilla, Caramel, Musk, Labdanum",[55,25,82,88],[45,88],5,4,4],
+["Oud Wood","Tom Ford",2007,"u","oud|woody|warm spicy|amber|earthy","Rosewood, Cardamom, Chinese pepper","Oud, Sandalwood, Vetiver","Tonka bean, Vanilla, Amber",[60,25,85,85],[55,85],3,2,3],
+["Tobacco Vanille","Tom Ford",2007,"u","tobacco|vanilla|sweet|warm spicy|honey","Tobacco leaf, Spicy notes","Vanilla, Cacao, Tonka bean, Tobacco blossom","Dried fruits, Woody notes",[30,5,85,98],[25,95],5,4,5],
+["Lost Cherry","Tom Ford",2018,"u","fruity|almond|sweet|boozy|warm spicy","Black cherry, Cherry liqueur, Bitter almond","Turkish rose, Jasmine sambac","Peru balsam, Tonka bean, Sandalwood, Cedar",[60,25,82,80],[40,88],4,3,4],
+["Ombré Leather","Tom Ford",2018,"u","leather|woody|earthy|warm spicy|floral","Cardamom","Leather, Jasmine sambac","Amber, Moss, Patchouli",[55,25,85,90],[50,88],5,3,4],
+["Neroli Portofino","Tom Ford",2011,"u","citrus|aromatic|fresh|white floral|green","Bergamot, Mandarin, Lemon, Lavender, Rosemary","Neroli, Orange blossom, Jasmine","Amber, Ambrette, Angelica",[88,95,40,20],[95,35],2,2,2],
+["Interlude Man","Amouage",2012,"m","smoky|incense|amber|warm spicy|oud","Bergamot, Oregano, Pimento","Incense, Opoponax, Cistus, Amber","Leather, Agarwood, Patchouli, Sandalwood",[35,5,82,98],[25,95],5,4,5],
+["Reflection Man","Amouage",2007,"m","white floral|powdery|woody|iris|citrus","Rosemary, Pink pepper, Bitter orange","Jasmine, Neroli, Orris, Ylang-ylang","Sandalwood, Cedar, Vetiver, Patchouli",[88,62,62,40],[88,55],4,3,3],
+["Guidance","Amouage",2023,"u","almond|sweet|white floral|amber|fruity","Pear, Hazelnut, Frankincense","Osmanthus, Rose, Jasmine","Sandalwood, Vanilla, Labdanum",[60,25,85,85],[45,88],5,4,5],
+["Colonia","Acqua di Parma",1916,"u","citrus|aromatic|fresh|lavender|woody","Sicilian lemon, Bergamot, Orange","Lavender, Rosemary, Verbena, Rose","Vetiver, Sandalwood, Patchouli",[85,92,40,20],[95,35],2,2,2],
+["Un Jardin sur le Nil","Hermès",2005,"u","green|citrus|fruity|aquatic|woody","Grapefruit, Green mango, Lotus","Calamus, Peony, Hyacinth","Iris, Incense, Sycamore",[90,90,45,20],[95,35],3,2,2],
+["Khamrah","Lattafa",2022,"u","sweet|warm spicy|vanilla|amber|boozy","Cinnamon, Nutmeg, Bergamot","Dates, Praline, Tuberose","Vanilla, Tonka bean, Amberwood, Myrrh, Benzoin",[35,8,85,98],[25,95],5,4,5],
+["Asad","Lattafa",2021,"m","warm spicy|amber|vanilla|tobacco|coffee","Black pepper, Pineapple, Tobacco","Coffee, Patchouli, Iris","Amber, Dry wood, Benzoin, Vanilla",[45,15,85,92],[40,92],5,4,5],
+["Yara","Lattafa",2020,"f","sweet|powdery|vanilla|fruity|lactonic","Heliotrope, Orchid, Tangerine","Tropical fruits","Vanilla, Musk, Sandalwood",[75,50,70,60],[65,72],4,3,3],
+["Badee Al Oud Oud for Glory","Lattafa",2020,"u","oud|warm spicy|woody|lavender|smoky","Saffron, Nutmeg, Lavender","Agarwood, Patchouli","Musk",[50,25,82,92],[40,90],5,4,5],
+["Club de Nuit Intense Man","Armaf",2015,"m","citrus|smoky|fruity|woody|musky","Lemon, Pineapple, Black currant, Apple, Bergamot","Birch, Jasmine, Rose","Musk, Ambergris, Patchouli, Vanilla",[80,72,68,48],[82,62],5,4,5],
+["Kalemat","Arabian Oud",2012,"u","sweet|honey|amber|fruity|warm spicy","Bergamot, Blueberry","Cardamom, Honey","Amber, Sandalwood, Musk",[55,25,82,88],[40,90],5,4,5],
+["Madawi","Arabian Oud",2015,"u","fruity|citrus|floral|musky|amber","Bergamot, Grapefruit, Black currant","Jasmine, Rose","Amber, Musk, Sandalwood",[85,70,62,45],[85,55],5,4,4],
+["Amber Wood","Ajmal",2013,"u","amber|woody|fresh spicy|citrus|aromatic","Bergamot, Juniper, Sage","Cedar, Patchouli","Amber, Musk, Woody notes",[55,25,85,85],[45,88],5,4,4],
+["Hawas for Him","Rasasi",2015,"m","aquatic|fruity|citrus|sweet|amber","Apple, Bergamot, Lemon, Cinnamon","Plum, Orange blossom, Cardamom, Water notes","Ambergris, Musk, Patchouli, Driftwood",[82,85,52,30],[88,50],4,4,4],
+["Amber Oud Gold Edition","Al Haramain",2017,"u","sweet|fruity|amber|vanilla|green","Bergamot, Green notes","Melon, Pineapple","Vanilla, Amber, Musk, Woody notes",[75,55,72,60],[60,78],5,4,5],
+["L'Aventure","Al Haramain",2011,"m","citrus|fruity|woody|smoky|fresh","Lemon, Bergamot, Elemi","Black currant, Patchouli","Musk, Amber, Woody notes",[82,75,62,42],[88,55],4,3,3],
+["9pm","Afnan",2020,"m","vanilla|sweet|warm spicy|lavender|fruity","Apple, Cinnamon, Lavender, Bergamot","Orange blossom, Lily-of-the-valley","Vanilla, Tonka bean, Amber, Patchouli",[45,18,85,92],[30,95],4,4,4],
+["Shaghaf Oud","Swiss Arabian",2019,"u","oud|rose|sweet|warm spicy|amber","Saffron, Nutmeg","Rose, Praline","Oud, Vanilla, Tonka bean",[35,8,82,98],[25,95],5,4,5],
+["Ana Abiyedh","Lattafa",2019,"u","musky|powdery|fresh|white floral|woody","Bergamot, Aldehydes","Orange blossom, Iris","White musk, Woody notes",[85,75,58,45],[88,50],4,2,2],
+];
+
+/* المدن: [id، الاسم، خط العرض، خط الطول، المنطقة الزمنية، العظمى الشهرية، الصغرى الشهرية، الرطوبة الشهرية %] — متوسطات تقريبية */
+const CITIES = [
+['riyadh','الرياض',24.71,46.68,'Asia/Riyadh',[20,23,28,33,39,42,43,43,40,35,27,22],[8,10,15,20,25,27,29,28,25,20,14,10],[47,38,33,28,17,11,10,12,14,21,36,46]],
+['jeddah','جدة',21.49,39.19,'',[29,29,31,33,35,37,38,38,36,35,32,30],[19,19,20,22,24,25,27,28,26,24,22,20],[60,58,58,55,54,54,52,58,62,62,62,60]],
+['makkah','مكة المكرمة',21.39,39.86,'',[31,32,35,38,42,44,44,43,42,39,35,32],[19,19,21,24,27,29,29,29,28,25,22,20],[58,54,48,43,36,32,33,39,45,50,58,59]],
+['madinah','المدينة المنورة',24.47,39.61,'',[24,27,31,35,40,43,43,44,42,37,30,26],[12,14,17,21,26,29,30,30,28,23,17,13],[38,31,25,21,15,11,11,12,13,19,30,38]],
+['dammam','الدمام',26.43,50.10,'',[21,23,27,33,40,44,45,45,42,37,29,23],[10,12,15,20,25,28,29,29,26,22,16,12],[63,57,49,40,31,25,28,33,40,47,55,63]],
+['abha','أبها',18.22,42.51,'',[19,21,23,25,29,31,31,30,29,25,22,20],[7,8,11,12,15,17,18,18,14,11,9,8],[60,55,55,55,45,35,40,45,40,45,55,60]],
+['tabuk','تبوك',28.38,36.57,'',[18,21,25,30,34,38,39,39,36,31,24,19],[4,6,10,14,18,22,24,24,21,16,10,5],[45,38,30,25,20,17,18,19,22,28,38,45]],
+['dubai','دبي',25.20,55.27,'Asia/Dubai',[24,25,28,33,37,39,41,41,38,35,30,26],[15,16,18,22,26,28,31,31,28,24,20,16],[65,65,63,55,53,58,57,58,62,61,62,65]],
+['abudhabi','أبوظبي',24.45,54.38,'',[24,26,29,34,39,41,43,43,40,36,30,26],[13,14,17,20,24,27,30,30,27,23,18,15],[67,65,60,51,47,52,52,54,58,59,62,66]],
+['doha','الدوحة',25.29,51.53,'Asia/Qatar',[22,23,27,32,38,41,42,41,39,35,29,24],[14,15,18,22,27,29,31,31,29,26,21,16],[70,67,58,48,40,42,48,55,61,62,64,70]],
+['kuwait','الكويت',29.38,47.99,'Asia/Kuwait',[20,22,27,33,40,45,46,46,43,37,28,22],[8,10,14,20,26,29,31,30,27,22,15,10],[58,50,42,33,22,15,14,15,18,28,45,57]],
+['manama','المنامة',26.23,50.59,'Asia/Bahrain',[20,21,25,29,34,36,38,38,36,33,28,22],[15,15,18,22,27,29,31,31,29,26,21,17],[72,70,66,62,58,60,62,64,66,66,68,72]],
+['muscat','مسقط',23.59,58.41,'Asia/Muscat',[25,26,29,34,38,40,38,36,36,34,30,27],[18,19,22,26,30,31,31,30,29,27,23,20],[62,62,58,48,45,55,62,67,63,57,58,62]],
+['salalah','صلالة',17.02,54.09,'',[29,29,31,32,33,33,29,28,30,31,31,30],[18,19,21,23,26,27,25,24,24,22,20,19],[55,58,62,68,72,80,88,88,80,65,55,52]],
+['cairo','القاهرة',30.04,31.24,'Africa/Cairo',[19,21,24,28,32,34,35,35,33,30,25,20],[9,10,12,15,18,21,22,22,21,18,14,10],[59,54,53,47,46,49,58,61,60,60,61,61]],
+['amman','عمّان',31.95,35.93,'Asia/Amman',[12,14,18,23,28,31,32,32,30,27,20,14],[4,5,7,11,15,18,20,20,18,15,9,6],[70,67,58,48,40,40,45,48,50,52,60,68]],
+['beirut','بيروت',33.89,35.50,'Asia/Beirut',[17,17,19,22,25,28,30,31,30,27,23,19],[11,11,12,15,18,22,24,25,23,20,16,13],[65,64,65,67,70,72,72,70,66,63,62,66]],
+['baghdad','بغداد',33.31,44.36,'Asia/Baghdad',[16,19,24,30,37,42,44,44,41,34,24,18],[4,6,10,16,22,26,28,27,23,17,10,6],[71,61,53,43,30,21,22,22,26,34,54,71]],
+['damascus','دمشق',33.51,36.29,'Asia/Damascus',[12,14,18,24,29,33,36,36,33,27,19,14],[1,2,5,9,13,16,18,18,15,11,6,3],[73,66,57,48,40,35,35,37,40,48,62,74]],
+['casablanca','الدار البيضاء',33.57,-7.59,'Africa/Casablanca',[18,18,20,21,22,24,26,27,26,24,21,19],[8,9,11,12,15,18,20,20,19,16,12,10],[80,80,80,78,79,80,80,80,80,80,80,80]],
+['tunis','تونس',36.81,10.18,'Africa/Tunis',[16,17,19,22,26,31,34,34,30,26,21,17],[7,7,9,11,15,19,22,23,20,16,11,8],[75,72,70,68,65,60,58,60,65,68,72,75]],
+['khartoum','الخرطوم',15.50,32.56,'Africa/Khartoum',[31,34,37,40,42,41,38,37,39,39,35,32],[16,17,21,24,27,27,26,25,26,26,21,17],[27,22,17,16,19,28,43,51,44,32,26,28]],
+].map(([id,ar,lat,lon,tz,hi,lo,rh])=>({id,ar,lat,lon,tz,hi,lo,rh}));
+/* آخر بديل: تقدير عام من الموسم (طابع خليجي) */
+const GENERIC = { winter:{hi:22,lo:11,rh:50}, spring:{hi:31,lo:19,rh:35}, summer:{hi:42,lo:29,rh:30}, autumn:{hi:34,lo:22,rh:38} };
+
+/* ===================================================================== */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const normAr=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ًͯ-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const ltr=s=>`\u2066${s}\u2069`;
+const inkOn=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#1d1310':'#fff'};
+
+const TIME_AR={morning:'صباح',noon:'ظهر',afternoon:'عصر',evening:'مساء',night:'ليل'};
+const SEASON_AR={spring:'ربيع',summer:'صيف',autumn:'خريف',winter:'شتاء'};
+const SEASON_ADJ={spring:['ربيعي','ربيعية'],summer:['صيفي','صيفية'],autumn:['خريفي','خريفية'],winter:['شتوي','شتوية']};
+const TIME_NOUN={morning:'صباح',noon:'ظهر',afternoon:'عصر',evening:'مساء',night:'ليلة'};
+const SEASON_IDX={spring:0,summer:1,autumn:2,winter:3};
+const TIME_TARGET={morning:1,noon:.85,afternoon:.65,evening:.3,night:0};
+const OCC_AR={work:'دوام',casual:'طلعة كاجوال',event:'عزيمة أو مناسبة',date:'موعد',sport:'رياضة',travel:'سفر'};
+const DAYS_AR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const GENDER_AR={m:'رجالي',f:'نسائي',u:'للجنسين'};
+const TIER_AR={d:'مصمم',n:'نيش',a:'شرقي'};
+const LON_AR=['','ضعيف جداً','ضعيف','متوسط','طويل','خرافي'];
+const SIL_AR=['','قريب من الجلد','متوسط','قوي','ضخم'];
+const STR_AR=['','خفيف جداً','خفيف','متوسط','قوي','قوي جداً'];
+
+/* بناء ملف كل عطر من الـ accords */
+const AW=[1,.8,.65,.5,.4], TRAITS=['heat','clean','deep','sexy','lux','heavy'];
+const PERFUMES=RAW.map(r=>{
+  const [n,b,y,g,accS,top,heart,base,s,dn,lon,sil,str]=r;
+  const acc=accS.split('|').filter(a=>ACC[a]);
+  const pr={heat:0,clean:0,deep:0,sexy:0,lux:0,heavy:0};let sw=0;
+  acc.forEach((a,i)=>{const w=AW[i]||.3;sw+=w;TRAITS.forEach((t,j)=>pr[t]+=ACC[a][3+j]*w)});
+  TRAITS.forEach(t=>pr[t]/=sw||1);
+  const tier=NICHE.has(b)?'n':ARAB.has(b)?'a':'d';
+  if(tier==='n')pr.lux+=.15;
+  pr.weight=.5*pr.heavy+.5*(str-1)/4;   // 0 خفيف ← → 1 ثقيل
+  const id=slug(b+' '+n);
+  const search=normAr([n,b,y,top,heart,base,GENDER_AR[g],TIER_AR[tier],...acc,...acc.map(a=>ACC[a][0])].join(' '));
+  return {id,n,b,y,g,acc,top,heart,base,s,dn,lon,sil,str,pr,tier,h:hash(id),search};
+});
+
+/* ===== التخزين المحلي (داخل try/catch دائماً) ===== */
+const store={
+  get(k,d){try{const v=localStorage.getItem('atr.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('atr.'+k,JSON.stringify(v))}catch(e){}}
+};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const hm=d=>`${d.getHours()}:${pad(d.getMinutes())}`;
+
+const S={
+  ov:{}, occ:null, skip:new Set(), tab:'today',
+  gender:store.get('gender','all'), city:store.get('city',null),
+  weekend:store.get('weekend',[5,6]), worn:store.get('worn',{}),
+  wx:null, geo:null, wxState:'idle',
+};
+if(!['all','m','f'].includes(S.gender))S.gender='all';
+if(!Array.isArray(S.weekend))S.weekend=[5,6];
+if(!S.worn||typeof S.worn!=='object')S.worn={};
+{ const cut=Date.now()-30*864e5; for(const k in S.worn){ if(typeof S.worn[k]!=='string'||fromKey(S.worn[k]).getTime()<cut) delete S.worn[k]; } }
+
+/* صور المستخدم لعطوره: كل صورة بمفتاح مستقل في localStorage */
+const IMG='atr.img.';
+S.imgs={};
+try{PERFUMES.forEach(p=>{const v=localStorage.getItem(IMG+p.id);if(v&&v.startsWith('data:image/'))S.imgs[p.id]=v})}catch(e){}
+
+/* ===== الوقت والموسم والهجري ===== */
+function timeOf(h){return h>=5&&h<11?'morning':h>=11&&h<14?'noon':h>=14&&h<17?'afternoon':h>=17&&h<21?'evening':'night'}
+function seasonOf(d,south){
+  const m=d.getMonth();
+  let s=(m===11||m<2)?'winter':m<5?'spring':m<8?'summer':'autumn';
+  if(south)s={winter:'summer',summer:'winter',spring:'autumn',autumn:'spring'}[s];
+  return s;
+}
+function hijriInfo(d){
+  try{
+    const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+    if(!/islamic/.test(f.resolvedOptions().calendar))return null;
+    const p={};f.formatToParts(d).forEach(x=>p[x.type]=x.value);
+    const m=parseInt(p.month,10),day=parseInt(p.day,10),year=parseInt(p.year,10);
+    if(!m||!day)return null;
+    let label='';
+    try{label=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'}).format(d)}catch(e){label=`${day}/${m}`}
+    const kind=m===9?'ramadan':((m===10&&day<=3)||(m===12&&day>=10&&day<=13))?'eid':'none';
+    return {m,day,year,label,kind,eidName:m===10?'عيد الفطر':m===12?'عيد الأضحى':''};
+  }catch(e){return null}
+}
+
+/* ===== الطقس: تقدير من متوسطات المدينة أو الموسم ===== */
+const cityById=id=>CITIES.find(c=>c.id===id)||null;
+function tzCity(){try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;return CITIES.find(c=>c.tz&&c.tz===tz)||null}catch(e){return null}}
+function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371}
+function nearestCity(lat,lon,max=300){let best=null,bd=1e9;CITIES.forEach(c=>{const k=dist(lat,lon,c.lat,c.lon);if(k<bd){bd=k;best=c}});return bd<=max?best:null}
+function monthly(city,d){
+  const m=d.getMonth(),dim=new Date(d.getFullYear(),m+1,0).getDate(),f=(d.getDate()-.5)/dim;
+  const m2=f<.5?(m+11)%12:(m+1)%12,t=Math.abs(f-.5);
+  const mix=a=>a[m]*(1-t)+a[m2]*t;
+  return {hi:mix(city.hi),lo:mix(city.lo),rh:mix(city.rh)};
+}
+function diurnal(cl,h){
+  let f;
+  if(h>=6&&h<=15)f=(1-Math.cos(Math.PI*(h-6)/9))/2;
+  else{const x=h>15?h-15:h+9;f=(1+Math.cos(Math.PI*x/15))/2}
+  return {T:cl.lo+(cl.hi-cl.lo)*f,H:clamp(cl.rh*(1.3-.6*f),5,100)};
+}
+function estimateWx(now){
+  const city=cityById(S.city)||(S.geo&&nearestCity(S.geo.lat,S.geo.lon))||tzCity();
+  const cl=city?monthly(city,now):GENERIC[seasonOf(now,S.geo?S.geo.lat<0:false)];
+  const r=diurnal(cl,now.getHours()+now.getMinutes()/60);
+  return {T:r.T,H:r.H,src:city?'city':'season',city};
+}
+
+/* ===== السياق الحالي = تلقائي + تعديلات المستخدم ===== */
+function ctx(now=new Date()){
+  const o=S.ov,h=now.getHours();
+  const south=o.south!=null?o.south:(S.geo?S.geo.lat<0:false);
+  const hj=hijriInfo(now);
+  const hijri=o.hijri||(hj?hj.kind:'none');
+  const time=o.time||timeOf(h);
+  const season=o.season||seasonOf(now,south);
+  const wx=S.wx||estimateWx(now);
+  const T=Math.round(o.T!=null?o.T:wx.T),H=Math.round(o.H!=null?o.H:wx.H);
+  const autoDay=(hijri==='eid'||S.weekend.includes(now.getDay()))?'off':'work';
+  const dayType=o.day||autoDay;
+  const occasion=S.occ||(dayType==='work'&&time==='morning'?'work':'casual');
+  const ramadanDay=hijri==='ramadan'&&(o.time?['morning','noon','afternoon'].includes(time):(h>=4&&h<18));
+  const eidName=hj&&hj.kind==='eid'?hj.eidName:'العيد';
+  return {now,h,time,season,south,T,H,dayType,hijri,ramadanDay,hj,eidName,occasion,gender:S.gender,wx};
+}
+
+/* ===== منطق الترشيح ===== */
+function wornDays(id,now=new Date()){
+  const k=S.worn[id];if(!k)return null;
+  const a=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((a-fromKey(k))/864e5);
+}
+function comps(p,c,wd){
+  const pr=p.pr,o=OCCASIONS[c.occasion],r={};
+  r.season=(p.s[SEASON_IDX[c.season]]/100-.55)*2;
+  const tf=clamp((c.T-WEIGHTS.temp.neutral)/WEIGHTS.temp.span,-1,1);
+  r.temperature=tf*(pr.heat*.7+(.45-pr.weight)*.9);
+  const hf=clamp((c.H-WEIGHTS.humid.from)/WEIGHTS.humid.span,0,1)*clamp((c.T-WEIGHTS.humid.minTemp)/12,0,1);
+  r.humidity=-hf*(pr.weight-.3)*1.5;
+  const tgt=TIME_TARGET[c.time],dn=clamp((p.dn[0]/(p.dn[0]+p.dn[1])-.3)/.45,0,1);
+  r.timeOfDay=.7*(1-2*Math.abs(dn-tgt))+.6*(tgt-.5)*(pr.clean-pr.deep);
+  r.occasion=o.clean*pr.clean+o.deep*pr.deep+o.sexy*pr.sexy+o.lux*pr.lux+o.heavy*(pr.weight-.4)
+    -Math.abs(p.sil-o.sil)/o.tol*.45-Math.max(0,p.str-o.maxStr)*.5;
+  r.longevity=(p.lon-3)/2*(o.lon+.3);
+  let hj=0;
+  if(c.hijri==='ramadan')hj=c.ramadanDay?-(pr.weight-.3)*1.6-Math.max(0,p.sil-2)*.4+pr.clean*.3:pr.lux*.5+pr.deep*.2;
+  else if(c.hijri==='eid')hj=pr.lux*.9+(p.lon-3)*.15+(p.sil-2.5)*.2;
+  r.hijri=hj;
+  r.rotation=(wd!=null&&wd>=1&&wd<=WEIGHTS.rotation.days)?-(1-(wd-1)/WEIGHTS.rotation.days):0;
+  r.genderMatch=c.gender!=='all'&&p.g===c.gender?1:0;
+  return r;
+}
+function scoreOf(p,c,wd){
+  const r=comps(p,c,wd);let s=0;
+  for(const k in r)s+=(k==='rotation'?WEIGHTS.rotation.penalty:WEIGHTS[k])*r[k];
+  return {s,r};
+}
+const genderOk=(p,g)=>g==='all'||p.g===g||p.g==='u';
+function rank(c){
+  return PERFUMES.filter(p=>genderOk(p,c.gender)).map(p=>{const wd=wornDays(p.id,c.now);const {s,r}=scoreOf(p,c,wd);return {p,s,r,wd}}).sort((a,b)=>b.s-a.s);
+}
+function pick(list,skip){
+  let pool=list.filter(x=>!skip.has(x.p.id));
+  if(!pool.length){skip.clear();pool=list.slice()}
+  const out=[pool[0]],rest=pool.slice(1);
+  while(out.length<5&&rest.length){
+    let bi=0,bs=-1e9;
+    rest.forEach((x,i)=>{let s=x.s;out.forEach(o=>{if(o.p.acc[0]===x.p.acc[0])s-=WEIGHTS.diversity.sameAccord;if(o.p.b===x.p.b)s-=WEIGHTS.diversity.sameBrand});if(s>bs){bs=s;bi=i}});
+    const x=rest.splice(bi,1)[0];
+    if(out.length>=3&&x.s<out[0].s-WEIGHTS.altGap)break;
+    out.push(x);
+  }
+  return [out[0],...out.slice(1).sort((a,b)=>b.s-a.s)];
+}
+const pct=s=>Math.round(clamp(100/(1+Math.exp(-(s-.2)/1.2)),3,99));
+
+/* ===== «ليش هذا العطر؟» ===== */
+function weightWord(w){return w<.32?'خفيف':w<.5?'متوازن':w<.68?'دافئ':'غني وثقيل'}
+function descr(p){const a=ACC[p.acc[0]][1],ww=weightWord(p.pr.weight);return a.startsWith('ب')?`عطر ${ww} ${a}`:`عطر ${a} ${ww}`}
+function condText(c){
+  if(c.hijri==='ramadan'&&c.ramadanDay)return `نهار رمضان والجو ${ltr(c.T+'°')}`;
+  if(c.hijri==='eid')return `${c.eidName} والجو ${ltr(c.T+'°')}`;
+  if(c.T>=32)return `الجو ${ltr(c.T+'°')}`+(c.H>=60?' والرطوبة عالية':c.H<=25?' وجاف':'');
+  if(c.T<=15)return `الجو بارد (${ltr(c.T+'°')})`+(c.H>=70?' ورطب':'');
+  const [ma,fa]=SEASON_ADJ[c.season];
+  return `${TIME_NOUN[c.time]} ${c.time==='night'?fa:ma} والجو ${c.T<=21?'لطيف':'معتدل'} (${ltr(c.T+'°')})`;
+}
+function fitText(p,c){
+  const w=p.pr.weight,pr=p.pr;
+  if(c.hijri==='ramadan'&&c.ramadanDay)return w<.45?'ونظافته تريّح وأنت صايم':'بس خفّف الرش لأنه ثقيل على نهار رمضان';
+  if(c.T>=32){
+    if(c.H>=60)return w<.4?'ما يخنق مع الرطوبة':'وقوي، فرشّة وحدة تكفي مع هالرطوبة';
+    return w<.4?'ينعش بدون ما يثقل في الحر':'ويتحمّل الحر إذا خففت الرش';
+  }
+  if(c.T<=15)return w>=.5?'ودفاه يبان أحلى في البرد':'ونظافته تكسر برودة الجو';
+  if(c.time==='morning')return pr.clean>.3?'ونظافته تناسب بداية اليوم':'وناعم كفاية للصباح';
+  if(c.time==='night'||c.time==='evening')return pr.deep>.3?'وعمقه يبان أكثر في الليل':'وخفيف لسهرة هادئة';
+  const tn=c.time==='noon'?'الظهر':'العصر';
+  return pr.clean>.3?`ونظافته تريّح وقت ${tn}`:`وحضوره لطيف وقت ${tn}`;
+}
+function occText(p,c){
+  const s=p.sil,pr=p.pr;
+  switch(c.occasion){
+    case 'work':return s<=2?'وفوحانه هادئ ما يزعج أحد في المكتب':s<3?'ورشّتين تكفي للمكتب':'بس فوحانه قوي، فخفّف الرش في المكتب المغلق';
+    case 'casual':return p.lon>=4?'ويدوم معك طول الطلعة':'ومريح لطلعة كاجوال';
+    case 'event':return pr.lux>.4?'وحضوره فخم يليق بالعزايم':s>=3?'وفوحانه يترك أثر بين الحضور':'وأنيق للمناسبات';
+    case 'date':return pr.sexy>.45?'وطابعه الجذاب يناسب الموعد':'وقريب من الجلد يناسب الموعد';
+    case 'sport':return p.str<=2?'وخفيف جداً ما يتعب مع العرق':'بس رشّة وحدة قبل التمرين تكفي';
+    case 'travel':return p.lon>=4&&s<=3?'وثابت يدوم طول الرحلة بدون ما يزعج اللي جنبك':p.lon>=4?'وثابت طول الرحلة، بس خفّف الرش في الطيارة':'وخفيف ومريح في الأماكن المغلقة';
+  }
+  return '';
+}
+function reasonFor(p,c){
+  const eidEvent=c.hijri==='eid'&&c.occasion==='event'&&p.pr.lux>.4;
+  let t=`${condText(c)}، وهذا ${descr(p)} ${fitText(p,c)}، ${eidEvent?'وحضوره فخم يليق بعزايم العيد':occText(p,c)}`;
+  if(c.hijri==='eid'&&!eidEvent&&p.pr.lux>.4)t+='، وفخامته تليق بفرحة العيد';
+  else if(c.hijri==='ramadan'&&!c.ramadanDay&&p.pr.lux>.45)t+='، ويناسب جلسات ليالي رمضان';
+  return t+'.';
+}
+
+/* للاختبار خارج المتصفح */
+if(typeof document==='undefined'){globalThis.ATR={WEIGHTS,PERFUMES,CITIES,rank,pick,pct,reasonFor,monthly,diurnal,hijriInfo,S};}
+
+/* =====================================================================
+   الواجهة
+   ===================================================================== */
+if(typeof document!=='undefined'){
+const $=s=>document.querySelector(s);
+const CAPS=['#1d1512','#cdb48c','#d9d9de','#7a5238'];
+let uid=0;
+function bottle(p){
+  const id='b'+(++uid),c1=ACC[p.acc[0]][2],c2=ACC[p.acc[1]]?ACC[p.acc[1]][2]:c1,cap=CAPS[p.h%4],k=(p.h>>>3)%9;
+  const S4=[
+    {b:'<rect x="22" y="46" width="56" height="88" rx="7"/>',n:[42,34,16,14],c:'<rect x="35" y="10" width="30" height="26" rx="3"/>',l:60},
+    {b:'<circle cx="50" cy="96" r="38"/>',n:[43,48,14,12],c:'<rect x="39" y="18" width="22" height="32" rx="5"/>',l:74},
+    {b:'<rect x="14" y="56" width="72" height="78" rx="12"/>',n:[42,44,16,14],c:'<rect x="28" y="18" width="44" height="28" rx="4"/>',l:68},
+    {b:'<rect x="30" y="38" width="40" height="96" rx="18"/>',n:[44,28,12,12],c:'<circle cx="50" cy="19" r="12"/>',l:56},
+    {b:'<rect x="26" y="42" width="48" height="92" rx="4"/>',n:[43,32,14,12],c:'<rect x="29" y="8" width="42" height="26" rx="2"/>',l:58},
+    {b:'<polygon points="50,50 84,66 84,118 50,136 16,118 16,66"/>',n:[43,38,14,14],c:'<rect x="36" y="12" width="28" height="28" rx="2"/>',l:76},
+    {b:'<path d="M30 62Q30 50 44 48L56 48Q70 50 70 62L74 126Q74 134 66 134L34 134Q26 134 26 126Z"/>',n:[44,36,12,14],c:'<rect x="38" y="8" width="24" height="30" rx="10"/>',l:68},
+    {b:'<ellipse cx="50" cy="106" rx="42" ry="28"/>',n:[43,70,14,10],c:'<rect x="35" y="40" width="30" height="32" rx="14"/>',l:92},
+    {b:'<path d="M50 46C78 80 82 100 82 108A32 26 0 0 1 18 108C18 100 22 80 50 46Z"/>',n:[44,34,12,14],c:'<circle cx="50" cy="22" r="13"/>',l:82},
+  ][k];
+  const [nx,ny,nw,nh]=S4.n;
+  return `<svg viewBox="0 0 100 150" aria-hidden="true" focusable="false"><defs><clipPath id="${id}c">${S4.b}</clipPath><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`+
+    `<ellipse cx="50" cy="141" rx="38" ry="5" fill="#000" opacity=".25"/>`+
+    `<rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" fill="#fff" opacity=".4"/>`+
+    `<g clip-path="url(#${id}c)"><rect width="100" height="150" fill="#fff" opacity=".14"/><rect y="${S4.l}" width="100" height="150" fill="url(#${id}l)" opacity=".93"/><rect y="${S4.l}" width="100" height="2.5" fill="#fff" opacity=".5"/><rect x="64" width="40" height="150" fill="#000" opacity=".14"/><rect width="100" height="150" fill="url(#${id}h)"/></g>`+
+    `<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5">${S4.b}</g><g fill="${cap}">${S4.c}</g><g fill="url(#${id}h)">${S4.c}</g></svg>`;
+}
+const C={db:null,assets:null,map:{}};   // صور محفوظة مع التطبيق (تتزامن بين الأجهزة)
+const photoSrc=id=>C.map[id]?C.map[id].src:(S.imgs[id]||'');   // صورة أضافها المستخدم بنفسه
+const BAD=new Set();   // صور فشل تحميلها في هذه الجلسة
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:(typeof u==='string'&&/^http:\/\/creativecommons\.org\//.test(u)?u.replace('http:','https:'):'');
+/* عطرين من نفس الماركة ويبدأ اسمهم بنفس الكلمة (مثل Sauvage وSauvage Elixir) يتشاركون الصورة المتوفرة */
+const firstWord=n=>{const w=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ');while(w.length>1&&['le','la','les','l','the','un','une'].includes(w[0]))w.shift();return w[0]};
+const FAMILY={};
+PERFUMES.forEach(p=>{FAMILY[p.id]=PERFUMES.filter(q=>q.id!==p.id&&q.b===p.b&&firstWord(q.n)===firstWord(p.n))});
+function ownImage(id){
+  for(const k of IMAGE_SOURCES.order){const e=IMAGE_SOURCES[k]&&IMAGE_SOURCES[k][id];if(e&&safeUrl(e.src)&&!BAD.has(e.src))return {...e,kind:k}}
+  return null;
+}
+function libImage(id){
+  const im=ownImage(id);if(im)return im;
+  for(const q of FAMILY[id]||[]){const f=ownImage(q.id);if(f)return {...f,family:q.n}}
+  return null;
+}
+function imgFor(p){const own=photoSrc(p.id);if(own)return {src:own,own:true};return libImage(p.id)}
+const pic=p=>{const im=imgFor(p);return im?`<img class="ph" src="${esc(im.src)}" data-id="${p.id}" alt="صورة ${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer">`:bottle(p)};
+function credit(p){
+  const im=imgFor(p);if(!im||im.own)return '';
+  if(im.kind==='icecat')return `<p class="credit">الصورة من Open Icecat · مقدّمة «كما هي» (AS IS) · <a href="${esc(safeUrl(im.page))}" target="_blank" rel="noopener">المصدر</a></p>`;
+  const lic=safeUrl(im.licenseUrl),pg=safeUrl(im.page);
+  return `<p class="credit">${im.family?`صورة ${esc(im.family)} من نفس العائلة · `:''}صورة: ${esc(im.author||'غير معروف')} · ${lic?`<a href="${esc(lic)}" target="_blank" rel="noopener">${esc(im.license)}</a>`:esc(im.license)}${pg?` · <a href="${esc(pg)}" target="_blank" rel="noopener">${esc(im.via||'المصدر')}</a>`:''}</p>`;
+}
+const imgSearch=p=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.b+' '+p.n+' perfume')}`;
+const extLink=(p,t)=>`<a class="ext" href="${imgSearch(p)}" target="_blank" rel="noopener">${t} ↗</a>`;
+const badges=(p,n)=>`<div class="bd">${p.acc.slice(0,n).map(a=>`<span style="background:${ACC[a][2]};color:${inkOn(ACC[a][2])}">${ACC[a][0]}</span>`).join('')}</div>`;
+const meter=(label,v,max,txt)=>`<div class="m"><span>${label}</span><i>${Array.from({length:max},(_,i)=>`<b class="${i<v?'on':''}"></b>`).join('')}</i><em>${txt}</em></div>`;
+const meters=p=>`<div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}</div>`;
+const brandLine=p=>`<p class="br"><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]}</p>`;
+function wornLine(x){
+  const d=x.wd;if(d==null||d<1||d>WEIGHTS.rotation.days)return '';
+  return `<p class="worn">لبسته ${d===1?'أمس':d===2?'قبل يومين':`قبل ${d} أيام`}، فنزّلنا ترتيبه شوي عشان تنوّع.</p>`;
+}
+function actions(x){
+  const today=x.wd===0;
+  return `<div class="acts"><button class="btn pri" data-act="wear" data-id="${x.p.id}" aria-pressed="${today}">${today?'لبسته اليوم ✓':'لبسته اليوم'}</button><button class="btn" data-act="skip" data-id="${x.p.id}">رشّح غيره</button></div>`;
+}
+function heroHTML(x,c){
+  const p=x.p;
+  return `<article class="hero" style="--c1:${ACC[p.acc[0]][2]}"><div class="ht"><div><span class="rank">الترشيح الأول · ملاءمة ${ltr(pct(x.s)+'%')}</span><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,5)}${extLink(p,'شوف صور العطر')}${credit(p)}</div><div class="hb"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}<span>${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</span></button></div></div>${meters(p)}<p class="why"><b>ليش هذا العطر؟</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+}
+function altHTML(x,c){
+  const p=x.p;
+  return `<article class="alt"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}</button><div><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,3)}${meters(p)}${extLink(p,'صور العطر')}${credit(p)}</div><p class="why"><b>ليش؟ · ملاءمة ${ltr(pct(x.s)+'%')}</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+}
+function hijriChip(c){
+  if(c.hijri==='ramadan')return `رمضان · ${c.ramadanDay?'نهار':'ليل'}`;
+  if(c.hijri==='eid')return c.eidName;
+  return c.hj?c.hj.label:'التقويم الهجري';
+}
+function renderHeader(c){
+  const d=c.now;
+  $('#today').textContent=`${DAYS_AR[d.getDay()]} ${d.getDate()} ${MONTHS_AR[d.getMonth()]}`+(c.hj?` · ${c.hj.label} ${c.hj.year}هـ`:'');
+  document.querySelectorAll('#gender button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gender));
+}
+function renderCtx(c){
+  const o=S.ov,w=c.wx,live=/live/.test(w.src);
+  const cityTxt=w.city?w.city.ar+(live?'':' · تقدير'):(live?'موقعك':'اختر المدينة');
+  const items=[['time',TIME_AR[c.time],o.time],['season',SEASON_AR[c.season],o.season||o.south!=null],['temp',ltr(c.T+'°'),o.T!=null],['hum',`رطوبة ${ltr(c.H+'%')}`,o.H!=null],['day',c.dayType==='work'?'يوم دوام':'إجازة',o.day],['city',cityTxt,false],['hijri',hijriChip(c),o.hijri]];
+  $('#ctx').innerHTML=items.map(([k,v,ov])=>`<button class="chip${ov?' ov':''}" data-sheet="${k}">${esc(v)}</button>`).join('');
+  let n;
+  if(o.T!=null||o.H!=null)n='عدّلت الطقس يدوياً. <button data-act="wx-auto">رجّعه تلقائي</button>';
+  else if(S.wxState==='loading')n='نجيب الطقس الحالي…';
+  else if(w.src==='live')n=`طقس مباشر لموقعك من Open-Meteo، الساعة ${hm(w.at)}.`;
+  else if(w.src==='citylive')n=`طقس مباشر في ${esc(w.city.ar)} من Open-Meteo، الساعة ${hm(w.at)}.`;
+  else if(w.src==='city')n=`ما قدرنا نجيب الطقس المباشر هنا، فقدّرناه من متوسط ${MONTHS_AR[c.now.getMonth()]} في ${esc(w.city.ar)} لهذي الساعة. <button data-sheet="city">${S.city?'غيّر المدينة':'اختر مدينتك'}</button>`;
+  else n='ما قدرنا نحدد موقعك ولا نجيب الطقس، فقدّرناه من الموسم. <button data-sheet="city">اختر مدينتك</button> لتقدير أدق.';
+  $('#wx-note').innerHTML=n;
+  document.querySelectorAll('#occ button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.occ===c.occasion));
+}
+function renderToday(){
+  const c=ctx();renderHeader(c);renderCtx(c);
+  const picks=pick(rank(c),S.skip);
+  $('#hero').innerHTML=heroHTML(picks[0],c);
+  $('#alts').innerHTML=picks.slice(1).map(x=>altHTML(x,c)).join('');
+  $('#reset-skip').hidden=!S.skip.size;
+}
+function itemHTML(x,c){
+  const p=x.p,sb=(lab,v)=>`<div class="bar"><span>${lab}<em>${v}</em></span><i><b style="width:${v}%"></b></i></div>`;
+  return `<details class="it" data-id="${p.id}"><summary><span class="th">${pic(p)}</span><span class="t"><b dir="ltr">${esc(p.n)}</b><small><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]} · ${TIER_AR[p.tier]}</small></span><span class="pct">${ltr(pct(x.s)+'%')}</span></summary><div class="det">${imgFor(p)?`<div class="big-ph">${pic(p)}${credit(p)}</div>`:''}${badges(p,5)}<div class="notes"><div><span class="mute">الافتتاحية</span><span class="lat" dir="ltr">${esc(p.top)}</span></div><div><span class="mute">القلب</span><span class="lat" dir="ltr">${esc(p.heart)}</span></div><div><span class="mute">القاعدة</span><span class="lat" dir="ltr">${esc(p.base)}</span></div></div><div class="bars">${['ربيع','صيف','خريف','شتاء'].map((l,i)=>sb(l,p.s[i])).join('')}</div><div class="bars two">${sb('نهار',p.dn[0])}${sb('ليل',p.dn[1])}</div><div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}${meter('القوة',p.str,5,STR_AR[p.str])}</div>${actions(x)}<div class="prow"><button data-act="photo" data-id="${p.id}">${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</button>${photoSrc(p.id)?`<button data-act="rmphoto" data-id="${p.id}">احذف الصورة</button>`:''}${extLink(p,'شوف صور العطر')}</div></div></details>`;
+}
+function renderList(){
+  const c=ctx(),q=normAr($('#q').value.trim()),sort=$('#sort').value;
+  let L=rank(c);
+  if(q)L=L.filter(x=>q.split(/\s+/).every(w=>x.p.search.includes(w)));
+  if(sort==='name')L.sort((a,b)=>a.p.n.localeCompare(b.p.n));
+  else if(sort==='year')L.sort((a,b)=>b.p.y-a.p.y);
+  $('#count').textContent=`${L.length} عطر · النسبة = ملاءمته للحظة الحالية`;
+  const open=new Set([...document.querySelectorAll('#list details[open]')].map(d=>d.dataset.id));
+  $('#list').innerHTML=L.map(x=>itemHTML(x,c)).join('')||'<p class="mute">ما لقينا شي بهذا البحث.</p>';
+  document.querySelectorAll('#list details').forEach(d=>{if(open.has(d.dataset.id))d.open=true});
+}
+function renderAll(){renderToday();if(S.tab==='all')renderList()}
+
+/* ===== لوحة التعديل ===== */
+const opt=(set,label,on)=>`<button data-set="${set}" aria-pressed="${!!on}">${label}</button>`;
+const SHEETS={
+  time:c=>['الوقت',`<div class="opts">${Object.entries(TIME_AR).map(([k,v])=>opt('time:'+k,v,S.ov.time===k)).join('')}${opt('time:auto','تلقائي',!S.ov.time)}</div><p class="hint">التلقائي من ساعة الجهاز. الصباح يفضّل النظيف والمنعش، والليل يفضّل الأعمق والأحلى.</p>`],
+  season:c=>['الموسم',`<div class="opts">${Object.entries(SEASON_AR).map(([k,v])=>opt('season:'+k,v,S.ov.season===k)).join('')}${opt('season:auto','تلقائي',!S.ov.season)}</div><h4>نصف الكرة الأرضية</h4><div class="opts">${opt('south:0','الشمالي',!c.south)}${opt('south:1','الجنوبي',c.south)}</div><p class="hint">يتحدد من موقعك إذا توفر، والافتراضي الشمالي.</p>`],
+  temp:c=>['درجة الحرارة',`<p class="big"><output id="o-temp">${ltr(c.T+'°')}</output></p><input id="r-temp" type="range" min="-5" max="50" step="1" value="${c.T}" aria-label="درجة الحرارة"><div class="opts">${opt('T:auto','رجّعها تلقائي',S.ov.T==null)}</div>`],
+  hum:c=>['الرطوبة',`<p class="big"><output id="o-hum">${ltr(c.H+'%')}</output></p><input id="r-hum" type="range" min="5" max="100" step="5" value="${Math.round(c.H/5)*5}" aria-label="الرطوبة"><div class="opts">${opt('H:auto','رجّعها تلقائي',S.ov.H==null)}</div><p class="hint">الرطوبة العالية مع الحر تضخّم العطور الثقيلة، فينزل ترتيبها.</p>`],
+  day:c=>['نوع اليوم',`<div class="opts">${opt('day:work','يوم دوام',S.ov.day==='work')}${opt('day:off','إجازة',S.ov.day==='off')}${opt('day:auto','تلقائي',!S.ov.day)}</div><h4>أيام الإجازة الأسبوعية</h4><div class="opts">${DAYS_AR.map((d,i)=>`<button data-wk="${i}" aria-pressed="${S.weekend.includes(i)}">${d}</button>`).join('')}</div><p class="hint">في يوم الدوام الصباحي تكون «دوام» هي المناسبة الافتراضية.</p>`],
+  city:c=>['المدينة',`<div class="opts">${CITIES.map(x=>`<button data-city="${x.id}" aria-pressed="${(S.city||(c.wx.city&&c.wx.city.id))===x.id}">${x.ar}</button>`).join('')}</div><button class="btn wide" data-act="locate">استخدم موقعي الحالي</button><p class="hint" id="loc-msg">نحاول نجيب الطقس المباشر للمدينة، وإذا ما تيسّر نقدّره من متوسطاتها الشهرية.</p>`],
+  photo:c=>{
+    const p=PERFUMES.find(x=>x.id===S.photoFor);if(!p)return ['صورة العطر',''];
+    return [`صورة ${p.n}`,`<ol class="steps"><li>افتح صور العطر واختر الصورة اللي تعجبك.<a class="btn wide go" href="${imgSearch(p)}" target="_blank" rel="noopener">افتح صور ${esc(p.n)} ↗</a></li><li>اضغط على الصورة مطوّلاً واختر «نسخ».</li><li>ارجع هنا، اضغط على المربع مطوّلاً واختر «لصق».<div id="paste" class="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="الصق الصورة هنا" data-ph="الصق الصورة هنا"></div></li></ol><button class="btn wide" data-act="pick">أو اختر صورة محفوظة في جهازك</button>${photoSrc(p.id)?`<button class="btn wide" data-act="rmphoto" data-id="${p.id}">احذف الصورة الحالية</button>`:''}<p class="hint">${C.db&&C.assets?'الصورة تنحفظ مع التطبيق وتطلع لك في كل أجهزتك.':'الصورة تنحفظ في هذا المتصفح.'} وفي الكمبيوتر تقدر تسحبها وترميها هنا.</p>`];
+  },
+  hijri:c=>['التقويم الهجري',`<p class="hint" style="margin-top:0">${c.hj?`اليوم ${c.hj.label} ${c.hj.year}هـ حسب تقويم أم القرى.`:'متصفحك ما يدعم تقويم أم القرى، فاختر يدوياً.'}</p><div class="opts" style="margin-top:12px">${opt('hijri:none','يوم عادي',S.ov.hijri==='none')}${opt('hijri:ramadan','رمضان',S.ov.hijri==='ramadan')}${opt('hijri:eid','عيد',S.ov.hijri==='eid')}${opt('hijri:auto','تلقائي',!S.ov.hijri)}</div><p class="hint">نهار رمضان يفضّل الهادئ والنظيف، وليالي رمضان تسمح بالعود والبخور، والعيد للفخم.</p>`],
+};
+let lastFocus=null;
+function openSheet(k){
+  const [t,b]=SHEETS[k](ctx());
+  $('#sh-t').textContent=t;$('#sh-b').innerHTML=b;$('#sheet').dataset.k=k;$('#sheet').hidden=false;
+  lastFocus=document.activeElement;
+  const f=$('#sh-b button,#sh-b input');if(f)f.focus({preventScroll:true});
+}
+function closeSheet(){$('#sheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+function refreshSheet(){if(!$('#sheet').hidden)$('#sh-b').innerHTML=SHEETS[$('#sheet').dataset.k](ctx())[1]}
+function setOv(k,v){
+  if(v==='auto')delete S.ov[k];
+  else if(k==='south')S.ov.south=v==='1';
+  else S.ov[k]=v;
+  S.skip.clear();renderAll();
+}
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ===== الموقع والطقس المباشر (Open-Meteo) ===== */
+function getPos(){return new Promise((res,rej)=>{
+  if(!navigator.geolocation)return rej(new Error('nogeo'));
+  const t=setTimeout(()=>rej(new Error('timeout')),9000);
+  try{navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p.coords)},e=>{clearTimeout(t);rej(e)},{timeout:8000,maximumAge:1800000})}
+  catch(e){clearTimeout(t);rej(e)}
+})}
+async function fetchWx(lat,lon){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,relative_humidity_2m&timezone=auto`,{signal:ctl.signal});
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json(),cur=j&&j.current;
+    if(!cur||typeof cur.temperature_2m!=='number')throw new Error('bad data');
+    return {T:cur.temperature_2m,H:typeof cur.relative_humidity_2m==='number'?cur.relative_humidity_2m:50};
+  }finally{clearTimeout(t)}
+}
+async function cityLive(){
+  const city=cityById(S.city);if(!city){S.wx=null;return false}
+  try{const w=await fetchWx(city.lat,city.lon);S.wx={...w,src:'citylive',city,at:new Date()};return true}
+  catch(e){S.wx=null;return false}
+}
+async function initWeather(fromSheet){
+  S.wxState='loading';if(!fromSheet)renderToday();
+  const msg=t=>{const m=$('#loc-msg');if(m)m.textContent=t};
+  try{
+    const co=await getPos();
+    S.geo={lat:co.latitude,lon:co.longitude};
+    try{
+      const w=await fetchWx(co.latitude,co.longitude);
+      S.wx={...w,src:'live',city:nearestCity(co.latitude,co.longitude,60),at:new Date()};
+      delete S.ov.T;delete S.ov.H;
+      msg('تم، صار الطقس مباشر من موقعك.');
+    }catch(e){S.wx=null;await cityLive();msg('عرفنا موقعك بس ما قدرنا نجيب الطقس من هنا، فقدّرناه من أقرب مدينة.')}
+  }catch(e){
+    await cityLive();
+    msg('المتصفح ما سمح بالوصول للموقع من داخل هذي الصفحة. اختر مدينتك من القائمة.');
+  }
+  S.wxState='done';S.skip.clear();renderAll();
+}
+
+/* ===== الأحداث ===== */
+document.addEventListener('click',e=>{
+  const sh=$('#sheet');
+  if(e.target===sh){closeSheet();return}
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.sheet){openSheet(d.sheet);return}
+  if(d.set){const i=d.set.indexOf(':');setOv(d.set.slice(0,i),d.set.slice(i+1));closeSheet();return}
+  if(d.occ){S.occ=d.occ;S.skip.clear();renderToday();return}
+  if(d.g){S.gender=d.g;store.set('gender',S.gender);S.skip.clear();renderAll();return}
+  if(d.wk!=null){const i=+d.wk;S.weekend=S.weekend.includes(i)?S.weekend.filter(x=>x!==i):[...S.weekend,i];store.set('weekend',S.weekend);renderAll();refreshSheet();return}
+  if(d.city){
+    S.city=d.city;store.set('city',S.city);S.wx=null;delete S.ov.T;delete S.ov.H;S.skip.clear();
+    renderAll();closeSheet();
+    cityLive().then(ok=>{if(ok){renderAll();toast(`صار الطقس مباشر في ${cityById(S.city).ar}`)}});
+    return;
+  }
+  switch(d.act){
+    case 'close':closeSheet();break;
+    case 'tab':
+      S.tab=d.tab;
+      $('#v-today').hidden=S.tab!=='today';$('#v-all').hidden=S.tab!=='all';
+      $('#tab-today').setAttribute('aria-selected',S.tab==='today');$('#tab-all').setAttribute('aria-selected',S.tab==='all');
+      if(S.tab==='all')renderList();
+      break;
+    case 'wear':{
+      const id=d.id,k=dkey(new Date());
+      if(S.worn[id]===k){delete S.worn[id];toast('شلناه من سجل اليوم')}
+      else{S.worn[id]=k;toast('تم. بنخفّف ترشيحه الأيام الجاية عشان تنوّع')}
+      store.set('worn',S.worn);
+      renderToday();
+      if(S.tab==='all'){t.setAttribute('aria-pressed',S.worn[id]===k);t.textContent=S.worn[id]===k?'لبسته اليوم ✓':'لبسته اليوم'}
+      break;}
+    case 'skip':
+      S.skip.add(d.id);
+      if(S.tab==='all'){toast('نزّلناه من ترشيحات اللحظة')}
+      renderToday();
+      break;
+    case 'reset':S.skip.clear();renderToday();break;
+    case 'photo':S.photoFor=d.id;openSheet('photo');break;
+    case 'pick':$('#file').value='';$('#file').click();break;
+    case 'rmphoto':removePhoto(d.id);break;
+    case 'wx-auto':delete S.ov.T;delete S.ov.H;S.skip.clear();renderAll();break;
+    case 'locate':{const m=$('#loc-msg');if(m)m.textContent='نطلب إذن الموقع…';initWeather(true);break;}
+  }
+});
+let raf=0;
+const later=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;S.skip.clear();renderAll()})};
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='r-temp'){S.ov.T=+t.value;$('#o-temp').textContent=ltr(t.value+'°');later()}
+  else if(t.id==='r-hum'){S.ov.H=+t.value;$('#o-hum').textContent=ltr(t.value+'%');later()}
+  else if(t.id==='q')renderList();
+  else if(t.id==='paste')t.textContent='';
+});
+$('#sort').addEventListener('change',renderList);
+/* ===== صور العطور: لصق، سحب، أو اختيار ملف ===== */
+function done(msg){closeSheet();renderAll();toast(msg)}
+async function savePhoto(id,src){
+  let url='';const z=$('#paste');if(z)z.classList.add('busy');
+  try{
+    if(typeof src!=='string'){url=URL.createObjectURL(src);src=url}
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=src});
+    if(!img.naturalWidth)throw new Error('empty');
+    const W=400,H=600,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const g=cv.getContext('2d'),k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
+    g.fillStyle='#f5f0ea';g.fillRect(0,0,W,H);
+    g.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    if(C.db&&C.assets){
+      try{
+        const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85));
+        const a=await C.assets.upload(blob);
+        const src2=typeof a.url==='string'&&(a.url.startsWith('/_blob/')||a.url.startsWith('https://'))?a.url:'/_blob/'+a.id;
+        const old=C.map[id];
+        await C.db.doc('photos/'+id).set({asset:a.id,url:src2,at:Date.now()});
+        C.map={...C.map,[id]:{asset:a.id,src:src2}};
+        if(old&&old.asset!==a.id)C.assets.delete(old.asset).catch(()=>{});
+        try{localStorage.removeItem(IMG+id)}catch(e){}
+        delete S.imgs[id];
+        done('أضفنا الصورة، وبتطلع لك في كل أجهزتك');return;
+      }catch(e){/* نكمل بالحفظ المحلي */}
+    }
+    const c2=document.createElement('canvas');c2.width=300;c2.height=450;c2.getContext('2d').drawImage(cv,0,0,300,450);
+    const data=c2.toDataURL('image/jpeg',.8);
+    try{localStorage.setItem(IMG+id,data)}catch(e){toast('مساحة التخزين في المتصفح ممتلئة، احذف بعض الصور');return}
+    S.imgs[id]=data;done('أضفنا الصورة. محفوظة في هذا المتصفح');
+  }catch(e){toast('ما قدرنا نقرأ الصورة، جرّب صورة ثانية')}
+  finally{if(url)URL.revokeObjectURL(url);const z2=$('#paste');if(z2)z2.classList.remove('busy')}
+}
+async function removePhoto(id){
+  const old=C.map[id];
+  if(old&&C.db){
+    try{await C.db.doc('photos/'+id).delete();const m={...C.map};delete m[id];C.map=m;if(C.assets)C.assets.delete(old.asset).catch(()=>{})}
+    catch(e){toast('ما قدرنا نحذف الصورة، جرّب بعد شوي');return}
+  }
+  try{localStorage.removeItem(IMG+id)}catch(e){}
+  delete S.imgs[id];done('حذفنا الصورة');
+}
+function imageFrom(dt){
+  if(!dt)return null;
+  for(const it of Array.from(dt.items||[])){if(it.kind==='file'&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)return {src:f}}}
+  for(const f of Array.from(dt.files||[])){if(/^image\//.test(f.type))return {src:f}}
+  const html=dt.getData?dt.getData('text/html'):'';
+  if(html){const m=html.match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);if(m)return {src:m[1].replace(/&amp;/g,'&')};if(/<img/i.test(html))return {link:true}}
+  const t=(dt.getData?dt.getData('text/plain'):'').trim();
+  if(/^data:image\//.test(t))return {src:t};
+  if(/^https?:\/\//.test(t))return {link:true};
+  return null;
+}
+const photoOpen=()=>!$('#sheet').hidden&&$('#sheet').dataset.k==='photo';
+function takeImage(dt){
+  const r=imageFrom(dt);
+  if(r&&r.src){savePhoto(S.photoFor,r.src);return}
+  toast(r&&r.link?'اللي نسخته رابط مو صورة. احفظ الصورة في جهازك واختر «صورة محفوظة»':'ما لقينا صورة. انسخ الصورة نفسها وجرّب مرة ثانية');
+}
+document.addEventListener('paste',e=>{if(!photoOpen())return;e.preventDefault();takeImage(e.clipboardData)});
+document.addEventListener('dragover',e=>{if(photoOpen())e.preventDefault()});
+document.addEventListener('drop',e=>{if(!photoOpen())return;e.preventDefault();takeImage(e.dataTransfer)});
+$('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.photoFor)savePhoto(S.photoFor,f)});
+document.addEventListener('error',e=>{
+  const t=e.target;if(!(t instanceof HTMLImageElement)||!t.classList.contains('ph'))return;
+  BAD.add(t.getAttribute('src'));
+  const p=PERFUMES.find(x=>x.id===t.dataset.id);if(!p)return;
+  const box=t.closest('article,details');t.outerHTML=bottle(p);
+  if(box)box.querySelectorAll('.credit').forEach(c=>c.remove());
+},true);
+async function initCloud(){
+  const cl=window.claude;if(!cl||typeof cl.use!=='function')return;
+  try{
+    const [db,assets]=await Promise.all([cl.use('db'),cl.use('assets').catch(()=>null)]);
+    if(!db)return;
+    C.db=db;C.assets=assets||null;
+    db.collection('photos').onSnapshot(snap=>{
+      const m={};
+      snap.docs.forEach(d=>{const v=d.data();if(!v||typeof v.asset!=='string')return;const u=typeof v.url==='string'&&(v.url.startsWith('/_blob/')||v.url.startsWith('https://'))?v.url:'/_blob/'+v.asset;m[d.id]={asset:v.asset,src:u}});
+      const changed=JSON.stringify(m)!==JSON.stringify(C.map);C.map=m;if(changed)renderAll();
+    },()=>{});
+  }catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+let lastKey=timeOf(new Date().getHours())+dkey(new Date());
+const tick=()=>{const k=timeOf(new Date().getHours())+dkey(new Date());if(k!==lastKey){lastKey=k;S.skip.clear();renderAll()}else renderCtx(ctx())};
+setInterval(()=>{if(!document.hidden)tick()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+renderToday();
+initWeather(false);
+initCloud();
+}
+}
+</script>
+</body>
+</html>
