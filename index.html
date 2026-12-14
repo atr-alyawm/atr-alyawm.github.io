@@ -7,7 +7,33 @@
 <meta name="claude:search" content="تطبيق عربي يرشّح أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس ونوع اليوم والمناسبة، ويراعي رمضان والعيد. تختار المناسبة بضغطة فتظهر بطاقة ترشيح رئيسية مع بدائل وسبب لكل عطر ومؤشرات الثبات والفوحان، وتقدر تتصفح وتبحث في العطور، ولكل عطر صورة حقيقية برخصة مفتوحة. واجهة فخمة بألوان العود والورد مع وضع داكن، أشبه بمستشار عطور شخصي أو دليل عطور.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<meta name="description" content="يرشّح لك أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس والمناسبة، مع صور حقيقية برخص مفتوحة.">
+<link rel="canonical" href="https://atr-alyawm.github.io/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#130d0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6eee8" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عطر اليوم">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="عطر اليوم">
+<meta property="og:title" content="عطر اليوم: وش ألبس الحين؟">
+<meta property="og:description" content="يرشّح لك أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس والمناسبة.">
+<meta property="og:url" content="https://atr-alyawm.github.io/">
+<meta property="og:image" content="https://atr-alyawm.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="عطر اليوم: مستشار عطور يرشّح لك عطر اللحظة">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="preconnect" href="https://api.open-meteo.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&display=swap"></noscript>
 <style>
 :root{color-scheme:light;--bg:#f6eee8;--pan:#fffaf6;--pan2:#efe2d9;--line:#e0cdc1;--ink:#24160f;--mute:#6f5a4e;--acc:#a8324f;--acc-ink:#fff;--ar:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",system-ui,sans-serif;--lat:"Cormorant Garamond",Georgia,"Times New Roman",serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#130d0a;--pan:#1e1511;--pan2:#2a1d17;--line:#3b2b23;--ink:#f3e9e0;--mute:#b8a395;--acc:#ec8ea3;--acc-ink:#2b0b15}}
@@ -28,15 +54,30 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <body>
 
 <style>
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:4px}
-.top h1{font:700 clamp(38px,10vw,52px)/1.05 "Aref Ruqaa",var(--ar);margin:0}
-.top p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:4px}
+.top>div:first-child{flex:1 1 0}
+.top h1{font:700 clamp(34px,9.5vw,52px)/1.05 "Aref Ruqaa",var(--ar);margin:0;white-space:nowrap}
+.top p{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .seg{display:flex;background:var(--pan2);border-radius:999px;padding:3px;flex:none}
-.seg button{min-height:44px;padding:0 14px;border-radius:999px;font-size:15px;color:var(--mute)}
+.seg button{min-height:44px;padding:0 11px;border-radius:999px;font-size:14.5px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:600}
 .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:6px}
 .tabs button{min-height:46px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tabs svg{display:none}
+@media(max-width:719px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border:0;border-top:1px solid var(--line);background:var(--bg);justify-content:space-around;gap:0;padding:4px max(16px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  @supports (backdrop-filter:blur(1px)){.tabs{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px)}}
+  .tabs button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;font-size:12.5px;border:0;margin:0}
+  .tabs button[aria-selected=true]{color:var(--acc)}
+  .tabs svg{display:block;width:24px;height:24px}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.install{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px 10px 6px;border-radius:16px;background:var(--pan2);font-size:14px}
+.install span{flex:1}
+.install .go2{min-height:40px;padding:0 14px;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:600}
+.install .x2{width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--mute)}
 </style>
 <header class="top wrap">
   <div><h1>عطر اليوم</h1><p id="today">&nbsp;</p></div>
@@ -45,29 +86,35 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
 </header>
 <nav class="tabs wrap" role="tablist">
-  <button id="tab-today" role="tab" data-act="tab" data-tab="today" aria-selected="true">ترشيحات اللحظة</button>
-  <button id="tab-all" role="tab" data-act="tab" data-tab="all" aria-selected="false">مكتبة العطور</button>
+  <button id="tab-today" role="tab" data-act="tab" data-tab="today" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>ترشيحات اللحظة</button>
+  <button id="tab-all" role="tab" data-act="tab" data-tab="all" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="6" height="11" rx="2"/><path d="M6 9V6h2v3"/><rect x="14" y="7" width="6" height="13" rx="2"/><path d="M16 7V4h2v3"/></svg>مكتبة العطور</button>
 </nav>
 
 <style>
-.ctx{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.chip{min-height:40px;padding:4px 14px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-size:15px;font-weight:500}
+.ctx{display:flex;gap:6px;margin:16px calc(-1*max(16px,env(safe-area-inset-left))) 0;padding:0 max(16px,env(safe-area-inset-left)) 2px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.ctx::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:4px 14px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-size:15px;font-weight:500;white-space:nowrap}
+.chip .ic{color:var(--mute)}
+.tip{font-size:13px;color:var(--acc);margin:6px 2px 0}
 .chip.ov{border-color:var(--acc);color:var(--acc)}
 .note{font-size:13.5px;color:var(--mute);margin:8px 2px 0;line-height:1.5}
 .note button{color:var(--acc);text-decoration:underline;font-size:13.5px;font-weight:600}
 .lbl{font-size:15px;font-weight:600;margin:22px 0 8px}
 .occ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(min-width:640px){.occ{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.occ button{min-height:50px;border-radius:14px;background:var(--pan);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.25;padding:4px}
+.occ button{min-height:46px;border-radius:14px;background:var(--pan);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.25;padding:4px}
 .occ button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 </style>
 <main id="v-today" class="wrap">
   <section class="ctx" id="ctx" aria-label="الظروف الحالية، اضغط على أي واحد لتعديله"></section>
+  <p class="tip" id="tip" hidden>اضغط على أي ظرف فوق عشان تعدّله بنفسك.</p>
   <p class="note" id="wx-note">نجيب الطقس الحالي…</p>
+  <div class="install" id="install" hidden><span id="install-t">ثبّت «عطر اليوم» على شاشتك وافتحه مثل التطبيق.</span><button class="go2" data-act="install" id="install-b">تثبيت</button><button class="x2" data-act="noinstall" aria-label="إخفاء">×</button></div>
   <h2 class="lbl">وش المناسبة؟</h2>
   <section class="occ" id="occ">
     <button data-occ="work">دوام</button><button data-occ="casual">طلعة كاجوال</button><button data-occ="event">عزيمة أو مناسبة</button><button data-occ="date">موعد</button><button data-occ="sport">رياضة</button><button data-occ="travel">سفر</button>
   </section>
+  <button class="mine" id="mine" data-act="mine" aria-pressed="false" hidden>رشّح من عطوري بس</button>
 
 <style>
 .hero{margin-top:18px;border-radius:26px;padding:20px;border:1px solid var(--line);overflow:hidden;background:var(--pan);background:radial-gradient(90% 75% at 12% 28%,color-mix(in srgb,var(--c1) 34%,transparent),transparent 70%),var(--pan)}
@@ -117,6 +164,19 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .alt .acts,.alt .why,.alt .worn{grid-column:1/-1}
 .alt .btn{min-height:44px;font-size:14px}
 .again{display:block;margin:14px auto 0;min-height:44px;color:var(--acc);font-weight:600;text-decoration:underline}
+.mine{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:600;font-size:15px}
+.mine::before{content:'';width:18px;height:18px;border-radius:5px;border:2px solid var(--mute)}
+.mine[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.mine[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--pan)}
+.spray{margin:12px 0 0;font-size:14.5px}
+.spray b{color:var(--acc);margin-inline-end:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.tl{min-height:40px;font-size:14px;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.tl[aria-pressed=true]{text-decoration:none}
+.alt .tools,.alt .spray{grid-column:1/-1}
+.hero.new,.alt.new{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.empty{margin-top:18px;padding:22px;border-radius:22px;border:1px dashed var(--line);text-align:center;color:var(--mute)}
 </style>
   <section id="hero" aria-live="polite"></section>
   <h2 class="alt-h">بدائل تناسب نفس اللحظة</h2>
@@ -128,6 +188,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
 .search input,.search select{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--pan);padding:0 14px;font-size:16px;width:100%}
 #count{font-size:14px;margin:12px 2px 4px}
+.libf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.libf .mine{margin-top:6px;min-height:40px;font-size:14px}
+.own-m{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:999px;background:var(--pan2);color:var(--acc);font:600 12.5px/1.7 var(--ar)}
 .it{border-bottom:1px solid var(--line)}
 .it summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;cursor:pointer;min-height:60px}
 .it summary::-webkit-details-marker{display:none}
@@ -158,7 +221,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <option value="year">الأحدث</option>
     </select>
   </div>
-  <p id="count" class="mute"></p>
+  <div class="libf"><p id="count" class="mute"></p><button class="mine" id="libmine" data-act="libmine" aria-pressed="false" hidden>عطوري بس</button></div>
   <div id="list"></div>
 </main>
 
@@ -167,6 +230,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .foot p{margin:0 0 6px}
 .sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;background:rgb(0 0 0/.5)}
 .sb{background:var(--pan);border-radius:24px 24px 0 0;padding:16px max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-height:82vh;overflow:auto;width:100%;max-width:640px;margin:0 auto}
+.sb::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet:not([hidden]) .sb{animation:up .24s ease both}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh-h h3{margin:0;font-size:19px}
 .x{width:44px;height:44px;border-radius:50%;background:var(--pan2);font-size:22px;line-height:1}
@@ -185,6 +251,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px;margin:4px 0 12
 .paste.busy{pointer-events:none}.paste.busy::before{content:'نجهّز الصورة…'}
 #toast{position:fixed;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));margin:0 auto;max-width:420px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30}
 #toast.on{opacity:1;transform:none}
+@media(max-width:719px){#toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <footer class="wrap foot">
   <p>البيانات تقريبية ومبنية على المعرفة العامة بأسلوب تصويت مجتمع Fragrantica، وليست مسحوبة منه.</p>
@@ -616,6 +683,7 @@ const S={
   ov:{}, occ:null, skip:new Set(), tab:'today',
   gender:store.get('gender','all'), city:store.get('city',null),
   weekend:store.get('weekend',[5,6]), worn:store.get('worn',{}),
+  owned:new Set((Array.isArray(store.get('owned',[]))?store.get('owned',[]):[]).filter(x=>typeof x==='string')), mineOnly:store.get('mineOnly',false)===true,
   wx:null, geo:null, wxState:'idle',
 };
 if(!['all','m','f'].includes(S.gender))S.gender='all';
@@ -635,6 +703,21 @@ function seasonOf(d,south){
   let s=(m===11||m<2)?'winter':m<5?'spring':m<8?'summer':'autumn';
   if(south)s={winter:'summer',summer:'winter',spring:'autumn',autumn:'spring'}[s];
   return s;
+}
+/* أوقات الإمساك والمغرب تقريبياً من موقع الشمس (فجر 18.5° حسب أم القرى، والمغرب عند الغروب) */
+function fastWindow(date,lat,lon){
+  const r=Math.PI/180,y=date.getFullYear(),m=date.getMonth(),d=date.getDate();
+  const n=Date.UTC(y,m,d,12)/864e5+2440587.5-2451545;
+  const L=((280.46+.9856474*n)%360+360)%360,g=((357.528+.9856003*n)%360+360)%360;
+  const lam=L+1.915*Math.sin(g*r)+.02*Math.sin(2*g*r),eps=23.439-4e-7*n;
+  const dec=Math.asin(Math.sin(eps*r)*Math.sin(lam*r));
+  const ra=((Math.atan2(Math.cos(eps*r)*Math.sin(lam*r),Math.cos(lam*r))/r/15)%24+24)%24;
+  let eq=L/15-ra;eq=((eq+12)%24+24)%24-12;
+  const noon=12-lon/15-eq;
+  const ha=a=>{const c=(Math.sin(a*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec));return Math.abs(c)>1?null:Math.acos(c)/r/15};
+  const hf=ha(-18.5),hs=ha(-.833);if(hf==null||hs==null)return null;
+  const base=Date.UTC(y,m,d);
+  return {fajr:new Date(base+(noon-hf)*36e5),maghrib:new Date(base+(noon+hs)*36e5)};
 }
 function hijriInfo(d){
   try{
@@ -687,9 +770,12 @@ function ctx(now=new Date()){
   const autoDay=(hijri==='eid'||S.weekend.includes(now.getDay()))?'off':'work';
   const dayType=o.day||autoDay;
   const occasion=S.occ||(dayType==='work'&&time==='morning'?'work':'casual');
-  const ramadanDay=hijri==='ramadan'&&(o.time?['morning','noon','afternoon'].includes(time):(h>=4&&h<18));
+  const loc=S.geo||cityById(S.city)||(wx&&wx.city)||tzCity();
+  const fast=hijri==='ramadan'&&loc?fastWindow(now,loc.lat,loc.lon):null;
+  const ramadanDay=hijri==='ramadan'&&(o.time?['morning','noon','afternoon'].includes(time):fast?(now>=fast.fajr&&now<fast.maghrib):(h>=4&&h<18));
   const eidName=hj&&hj.kind==='eid'?hj.eidName:'العيد';
-  return {now,h,time,season,south,T,H,dayType,hijri,ramadanDay,hj,eidName,occasion,gender:S.gender,wx};
+  const mineN=PERFUMES.filter(p=>S.owned.has(p.id)).length;
+  return {now,h,time,season,south,T,H,dayType,hijri,ramadanDay,fast,hj,eidName,occasion,gender:S.gender,wx,mineOnly:S.mineOnly&&mineN>0,mineN};
 }
 
 /* ===== منطق الترشيح ===== */
@@ -725,11 +811,12 @@ function scoreOf(p,c,wd){
 }
 const genderOk=(p,g)=>g==='all'||p.g===g||p.g==='u';
 function rank(c){
-  return PERFUMES.filter(p=>genderOk(p,c.gender)).map(p=>{const wd=wornDays(p.id,c.now);const {s,r}=scoreOf(p,c,wd);return {p,s,r,wd}}).sort((a,b)=>b.s-a.s);
+  return PERFUMES.filter(p=>genderOk(p,c.gender)&&(!c.mineOnly||S.owned.has(p.id))).map(p=>{const wd=wornDays(p.id,c.now);const {s,r}=scoreOf(p,c,wd);return {p,s,r,wd}}).sort((a,b)=>b.s-a.s);
 }
 function pick(list,skip){
   let pool=list.filter(x=>!skip.has(x.p.id));
   if(!pool.length){skip.clear();pool=list.slice()}
+  if(!pool.length)return [];
   const out=[pool[0]],rest=pool.slice(1);
   while(out.length<5&&rest.length){
     let bi=0,bs=-1e9;
@@ -786,8 +873,27 @@ function reasonFor(p,c){
   return t+'.';
 }
 
+/* ===== كم رشّة؟ ===== */
+function sprayAdvice(p,c){
+  const w=p.pr.weight;
+  let n=[0,5,4,3,2,2][p.str];if(p.sil>=4)n=Math.min(n,2);
+  if(['work','travel'].includes(c.occasion)&&w>=.5)n--;
+  if(c.occasion==='date'&&w>=.5&&c.T>=26)n--;
+  if(c.occasion==='sport'){n=Math.min(n,2);if(p.str>=3)n--}
+  if(c.occasion==='event'&&w<.35)n++;
+  if(c.T>=32){if(w>=.4)n--;else if(w<.3)n++}
+  if(c.T<=15&&w<.35)n++;
+  if(c.H>=65&&c.T>=28&&w>=.4)n--;
+  if(c.hijri==='ramadan'&&c.ramadanDay)n=Math.min(n,w>=.5?1:2);
+  n=Math.max(1,Math.min(6,n));
+  const where=(w>=.5&&(c.occasion==='work'||c.ramadanDay||(c.T>=32&&c.H>=60)))?'تحت الملابس عشان يهدى فوحانه'
+    :(w<.35&&c.T>=28)?'على الرقبة والملابس عشان يثبت أكثر'
+    :c.occasion==='date'?'خلف الأذن وعلى الرقبة':'على الرقبة والمعصم';
+  return {n,text:(n===1?'رشّة وحدة':n===2?'رشّتين':n+' رشّات')+'، '+where};
+}
+
 /* للاختبار خارج المتصفح */
-if(typeof document==='undefined'){globalThis.ATR={WEIGHTS,PERFUMES,CITIES,rank,pick,pct,reasonFor,monthly,diurnal,hijriInfo,S};}
+if(typeof document==='undefined'){globalThis.ATR={sprayAdvice,fastWindow,WEIGHTS,PERFUMES,CITIES,rank,pick,pct,reasonFor,monthly,diurnal,hijriInfo,S};}
 
 /* =====================================================================
    الواجهة
@@ -816,8 +922,7 @@ function bottle(p){
     `<g clip-path="url(#${id}c)"><rect width="100" height="150" fill="#fff" opacity=".14"/><rect y="${S4.l}" width="100" height="150" fill="url(#${id}l)" opacity=".93"/><rect y="${S4.l}" width="100" height="2.5" fill="#fff" opacity=".5"/><rect x="64" width="40" height="150" fill="#000" opacity=".14"/><rect width="100" height="150" fill="url(#${id}h)"/></g>`+
     `<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5">${S4.b}</g><g fill="${cap}">${S4.c}</g><g fill="url(#${id}h)">${S4.c}</g></svg>`;
 }
-const C={db:null,assets:null,map:{}};   // صور محفوظة مع التطبيق (تتزامن بين الأجهزة)
-const photoSrc=id=>C.map[id]?C.map[id].src:(S.imgs[id]||'');   // صورة أضافها المستخدم بنفسه
+const photoSrc=id=>S.imgs[id]||'';   // صورة أضافها المستخدم بنفسه (محفوظة في هذا المتصفح)
 const BAD=new Set();   // صور فشل تحميلها في هذه الجلسة
 const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:(typeof u==='string'&&/^http:\/\/creativecommons\.org\//.test(u)?u.replace('http:','https:'):'');
 /* عطرين من نفس الماركة ويبدأ اسمهم بنفس الكلمة (مثل Sauvage وSauvage Elixir) يتشاركون الصورة المتوفرة */
@@ -833,7 +938,7 @@ function libImage(id){
   return null;
 }
 function imgFor(p){const own=photoSrc(p.id);if(own)return {src:own,own:true};return libImage(p.id)}
-const pic=p=>{const im=imgFor(p);return im?`<img class="ph" src="${esc(im.src)}" data-id="${p.id}" alt="صورة ${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer">`:bottle(p)};
+const pic=(p,top)=>{const im=imgFor(p);return im?`<img class="ph" src="${esc(im.src)}" data-id="${p.id}" alt="صورة ${esc(p.n)}" width="400" height="600" decoding="async" ${top?'fetchpriority="high"':'loading="lazy"'} referrerpolicy="no-referrer">`:bottle(p)};
 function credit(p){
   const im=imgFor(p);if(!im||im.own)return '';
   if(im.kind==='icecat')return `<p class="credit">الصورة من Open Icecat · مقدّمة «كما هي» (AS IS) · <a href="${esc(safeUrl(im.page))}" target="_blank" rel="noopener">المصدر</a></p>`;
@@ -848,17 +953,19 @@ function wornLine(x){
   const d=x.wd;if(d==null||d<1||d>WEIGHTS.rotation.days)return '';
   return `<p class="worn">لبسته ${d===1?'أمس':d===2?'قبل يومين':`قبل ${d} أيام`}، فنزّلنا ترتيبه شوي عشان تنوّع.</p>`;
 }
+const ownBtn=(p,cls)=>{const o=S.owned.has(p.id);return `<button class="${cls}" data-act="own" data-id="${p.id}" aria-pressed="${o}">${o?'في عطوري ✓':'عندي هذا العطر'}</button>`};
+const sprayLine=(p,c)=>`<p class="spray"><b>كم رشّة؟</b>${esc(sprayAdvice(p,c).text)}</p>`;
 function actions(x){
   const today=x.wd===0;
   return `<div class="acts"><button class="btn pri" data-act="wear" data-id="${x.p.id}" aria-pressed="${today}">${today?'لبسته اليوم ✓':'لبسته اليوم'}</button><button class="btn" data-act="skip" data-id="${x.p.id}">رشّح غيره</button></div>`;
 }
-function heroHTML(x,c){
+function heroHTML(x,c,isNew){
   const p=x.p;
-  return `<article class="hero" style="--c1:${ACC[p.acc[0]][2]}"><div class="ht"><div><span class="rank">الترشيح الأول · ملاءمة ${ltr(pct(x.s)+'%')}</span><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,5)}${credit(p)}</div><div class="hb"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}<span>${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</span></button></div></div>${meters(p)}<p class="why"><b>ليش هذا العطر؟</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+  return `<article class="hero${isNew?' new':''}" style="--c1:${ACC[p.acc[0]][2]}"><div class="ht"><div><span class="rank">الترشيح الأول · ملاءمة ${ltr(pct(x.s)+'%')}</span><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,5)}${credit(p)}</div><div class="hb"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p,true)}<span>${photoSrc(p.id)?'غيّر الصورة':'صورتك أنت'}</span></button></div></div>${meters(p)}${sprayLine(p,c)}<p class="why"><b>ليش هذا العطر؟</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}<div class="tools">${ownBtn(p,'tl')}<button class="tl" data-act="share" data-id="${p.id}">شارك الترشيح</button></div></article>`;
 }
-function altHTML(x,c){
+function altHTML(x,c,isNew){
   const p=x.p;
-  return `<article class="alt"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}</button><div><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,3)}${meters(p)}${credit(p)}</div><p class="why"><b>ليش؟ · ملاءمة ${ltr(pct(x.s)+'%')}</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+  return `<article class="alt${isNew?' new':''}"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}</button><div><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,3)}${meters(p)}${credit(p)}</div>${sprayLine(p,c)}<p class="why"><b>ليش؟ · ملاءمة ${ltr(pct(x.s)+'%')}</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}<div class="tools">${ownBtn(p,'tl')}</div></article>`;
 }
 function hijriChip(c){
   if(c.hijri==='ramadan')return `رمضان · ${c.ramadanDay?'نهار':'ليل'}`;
@@ -870,16 +977,27 @@ function renderHeader(c){
   $('#today').textContent=`${DAYS_AR[d.getDay()]} ${d.getDate()} ${MONTHS_AR[d.getMonth()]}`+(c.hj?` · ${c.hj.label} ${c.hj.year}هـ`:'');
   document.querySelectorAll('#gender button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gender));
 }
+const ICON={
+  time:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  season:'<path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19l7-7"/>',
+  temp:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/>',
+  hum:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  day:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  city:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  hijri:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
+};
 function renderCtx(c){
   const o=S.ov,w=c.wx,live=/live/.test(w.src);
   const cityTxt=w.city?w.city.ar+(live?'':' · تقدير'):(live?'موقعك':'اختر المدينة');
   const items=[['time',TIME_AR[c.time],o.time],['season',SEASON_AR[c.season],o.season||o.south!=null],['temp',ltr(c.T+'°'),o.T!=null],['hum',`رطوبة ${ltr(c.H+'%')}`,o.H!=null],['day',c.dayType==='work'?'يوم دوام':'إجازة',o.day],['city',cityTxt,false],['hijri',hijriChip(c),o.hijri]];
-  $('#ctx').innerHTML=items.map(([k,v,ov])=>`<button class="chip${ov?' ov':''}" data-sheet="${k}">${esc(v)}</button>`).join('');
+  $('#ctx').innerHTML=items.map(([k,v,ov])=>`<button class="chip${ov?' ov':''}" data-sheet="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${esc(v)}</button>`).join('');
+  $('#tip').hidden=!!store.get('tipSeen',false);
+  const mb=$('#mine');mb.hidden=!c.mineN;mb.setAttribute('aria-pressed',c.mineOnly);mb.textContent=`رشّح من عطوري بس (${c.mineN})`;
   let n;
   if(o.T!=null||o.H!=null)n='عدّلت الطقس يدوياً. <button data-act="wx-auto">رجّعه تلقائي</button>';
   else if(S.wxState==='loading')n='نجيب الطقس الحالي…';
-  else if(w.src==='live')n=`طقس مباشر لموقعك من Open-Meteo، الساعة ${hm(w.at)}.`;
-  else if(w.src==='citylive')n=`طقس مباشر في ${esc(w.city.ar)} من Open-Meteo، الساعة ${hm(w.at)}.`;
+  else if(w.src==='live')n=`طقس مباشر لموقعك من Open-Meteo، الساعة ${hm(w.at)}. <button data-act="wx-refresh">حدّث</button>`;
+  else if(w.src==='citylive')n=`طقس مباشر في ${esc(w.city.ar)} من Open-Meteo، الساعة ${hm(w.at)}. <button data-act="wx-refresh">حدّث</button>`;
   else if(w.src==='city')n=`ما قدرنا نجيب الطقس المباشر هنا، فقدّرناه من متوسط ${MONTHS_AR[c.now.getMonth()]} في ${esc(w.city.ar)} لهذي الساعة. <button data-sheet="city">${S.city?'غيّر المدينة':'اختر مدينتك'}</button>`;
   else n='ما قدرنا نحدد موقعك ولا نجيب الطقس، فقدّرناه من الموسم. <button data-sheet="city">اختر مدينتك</button> لتقدير أدق.';
   $('#wx-note').innerHTML=n;
@@ -887,19 +1005,29 @@ function renderCtx(c){
 }
 function renderToday(){
   const c=ctx();renderHeader(c);renderCtx(c);
-  const picks=pick(rank(c),S.skip);
-  $('#hero').innerHTML=heroHTML(picks[0],c);
-  $('#alts').innerHTML=picks.slice(1).map(x=>altHTML(x,c)).join('');
+  const picks=pick(rank(c),S.skip),ah=document.querySelector('.alt-h');
+  if(!picks.length){
+    $('#hero').innerHTML=`<div class="empty">${c.mineOnly?'ما عندك عطور تناسب فلتر الجنس الحالي. شيل «رشّح من عطوري بس» أو غيّر الفلتر فوق.':'ما فيه عطور تناسب هالفلتر.'}</div>`;
+    $('#alts').innerHTML='';ah.hidden=true;$('#reset-skip').hidden=true;return;
+  }
+  const isNew=picks[0].p.id!==S.lastHero;S.lastHero=picks[0].p.id;
+  $('#hero').innerHTML=heroHTML(picks[0],c,isNew);
+  $('#alts').innerHTML=picks.slice(1).map(x=>altHTML(x,c,isNew)).join('');
+  ah.hidden=picks.length<2;
   $('#reset-skip').hidden=!S.skip.size;
 }
 function itemHTML(x,c){
   const p=x.p,sb=(lab,v)=>`<div class="bar"><span>${lab}<em>${v}</em></span><i><b style="width:${v}%"></b></i></div>`;
-  return `<details class="it" data-id="${p.id}"><summary><span class="th">${pic(p)}</span><span class="t"><b dir="ltr">${esc(p.n)}</b><small><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]} · ${TIER_AR[p.tier]}</small></span><span class="pct">${ltr(pct(x.s)+'%')}</span></summary><div class="det">${imgFor(p)?`<div class="big-ph">${pic(p)}${credit(p)}</div>`:''}${badges(p,5)}<div class="notes"><div><span class="mute">الافتتاحية</span><span class="lat" dir="ltr">${esc(p.top)}</span></div><div><span class="mute">القلب</span><span class="lat" dir="ltr">${esc(p.heart)}</span></div><div><span class="mute">القاعدة</span><span class="lat" dir="ltr">${esc(p.base)}</span></div></div><div class="bars">${['ربيع','صيف','خريف','شتاء'].map((l,i)=>sb(l,p.s[i])).join('')}</div><div class="bars two">${sb('نهار',p.dn[0])}${sb('ليل',p.dn[1])}</div><div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}${meter('القوة',p.str,5,STR_AR[p.str])}</div>${actions(x)}<div class="prow"><button data-act="photo" data-id="${p.id}">${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</button>${photoSrc(p.id)?`<button data-act="rmphoto" data-id="${p.id}">احذف الصورة</button>`:''}</div></div></details>`;
+  return `<details class="it" data-id="${p.id}"><summary><span class="th">${pic(p)}</span><span class="t"><b dir="ltr">${esc(p.n)}</b><small><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]}${S.owned.has(p.id)?'<span class="own-m">عندي</span>':''}</small></span><span class="pct">${ltr(pct(x.s)+'%')}</span></summary><div class="det">${imgFor(p)?`<div class="big-ph">${pic(p)}${credit(p)}</div>`:''}${badges(p,5)}<div class="notes"><div><span class="mute">الافتتاحية</span><span class="lat" dir="ltr">${esc(p.top)}</span></div><div><span class="mute">القلب</span><span class="lat" dir="ltr">${esc(p.heart)}</span></div><div><span class="mute">القاعدة</span><span class="lat" dir="ltr">${esc(p.base)}</span></div></div><div class="bars">${['ربيع','صيف','خريف','شتاء'].map((l,i)=>sb(l,p.s[i])).join('')}</div><div class="bars two">${sb('نهار',p.dn[0])}${sb('ليل',p.dn[1])}</div><div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}${meter('القوة',p.str,5,STR_AR[p.str])}</div>${actions(x)}<div class="prow">${ownBtn(p,'')}<button data-act="photo" data-id="${p.id}">${photoSrc(p.id)?'غيّر صورتك':'صورتك أنت'}</button>${photoSrc(p.id)?`<button data-act="rmphoto" data-id="${p.id}">احذف الصورة</button>`:''}</div></div></details>`;
 }
 function renderList(){
-  const c=ctx(),q=normAr($('#q').value.trim()),sort=$('#sort').value;
+  const c={...ctx(),mineOnly:false},q=normAr($('#q').value.trim()),sort=$('#sort').value;
   let L=rank(c);
   if(q)L=L.filter(x=>q.split(/\s+/).every(w=>x.p.search.includes(w)));
+  const lm=$('#libmine'),ownN=PERFUMES.filter(p=>S.owned.has(p.id)).length;
+  if(!ownN)S.libMine=false;
+  lm.hidden=!ownN;lm.setAttribute('aria-pressed',!!S.libMine);lm.textContent=`عطوري بس (${ownN})`;
+  if(S.libMine)L=L.filter(x=>S.owned.has(x.p.id));
   if(sort==='name')L.sort((a,b)=>a.p.n.localeCompare(b.p.n));
   else if(sort==='year')L.sort((a,b)=>b.p.y-a.p.y);
   $('#count').textContent=`${L.length} عطر · النسبة = ملاءمته للحظة الحالية`;
@@ -920,9 +1048,9 @@ const SHEETS={
   city:c=>['المدينة',`<div class="opts">${CITIES.map(x=>`<button data-city="${x.id}" aria-pressed="${(S.city||(c.wx.city&&c.wx.city.id))===x.id}">${x.ar}</button>`).join('')}</div><button class="btn wide" data-act="locate">استخدم موقعي الحالي</button><p class="hint" id="loc-msg">نحاول نجيب الطقس المباشر للمدينة، وإذا ما تيسّر نقدّره من متوسطاتها الشهرية.</p>`],
   photo:c=>{
     const p=PERFUMES.find(x=>x.id===S.photoFor);if(!p)return ['صورة العطر',''];
-    return [`صورة ${p.n}`,`<p class="hint" style="margin-top:0">الصق صورة نسختها، أو اختر صورة من جهازك، وتطلع مكان الصورة الحالية لهذا العطر عندك.</p><div id="paste" class="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="الصق الصورة هنا" data-ph="اضغط هنا مطوّلاً واختر «لصق»"></div><button class="btn wide" data-act="pick">أو اختر صورة محفوظة في جهازك</button>${photoSrc(p.id)?`<button class="btn wide" data-act="rmphoto" data-id="${p.id}">احذف الصورة الحالية</button>`:''}<p class="hint">${C.db&&C.assets?'الصورة تنحفظ مع التطبيق وتطلع لك في كل أجهزتك.':'الصورة تنحفظ في هذا المتصفح.'} وفي الكمبيوتر تقدر تسحبها وترميها هنا.</p>`];
+    return [`صورة ${p.n}`,`<p class="hint" style="margin-top:0">الصق صورة نسختها، أو اختر صورة من جهازك، وتطلع مكان الصورة الحالية لهذا العطر عندك.</p><div id="paste" class="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="الصق الصورة هنا" data-ph="اضغط هنا مطوّلاً واختر «لصق»"></div><button class="btn wide" data-act="pick">أو اختر صورة محفوظة في جهازك</button>${photoSrc(p.id)?`<button class="btn wide" data-act="rmphoto" data-id="${p.id}">احذف الصورة الحالية</button>`:''}<p class="hint">الصورة تنحفظ في هذا المتصفح. وفي الكمبيوتر تقدر تسحبها وترميها هنا.</p>`];
   },
-  hijri:c=>['التقويم الهجري',`<p class="hint" style="margin-top:0">${c.hj?`اليوم ${c.hj.label} ${c.hj.year}هـ حسب تقويم أم القرى.`:'متصفحك ما يدعم تقويم أم القرى، فاختر يدوياً.'}</p><div class="opts" style="margin-top:12px">${opt('hijri:none','يوم عادي',S.ov.hijri==='none')}${opt('hijri:ramadan','رمضان',S.ov.hijri==='ramadan')}${opt('hijri:eid','عيد',S.ov.hijri==='eid')}${opt('hijri:auto','تلقائي',!S.ov.hijri)}</div><p class="hint">نهار رمضان يفضّل الهادئ والنظيف، وليالي رمضان تسمح بالعود والبخور، والعيد للفخم.</p>`],
+  hijri:c=>['التقويم الهجري',`<p class="hint" style="margin-top:0">${c.hj?`اليوم ${c.hj.label} ${c.hj.year}هـ حسب تقويم أم القرى.`:'متصفحك ما يدعم تقويم أم القرى، فاختر يدوياً.'}${c.fast?` الإمساك تقريباً ${hm(c.fast.fajr)} والمغرب ${hm(c.fast.maghrib)}، ونعتبر النهار بينهم.`:''}</p><div class="opts" style="margin-top:12px">${opt('hijri:none','يوم عادي',S.ov.hijri==='none')}${opt('hijri:ramadan','رمضان',S.ov.hijri==='ramadan')}${opt('hijri:eid','عيد',S.ov.hijri==='eid')}${opt('hijri:auto','تلقائي',!S.ov.hijri)}</div><p class="hint">نهار رمضان يفضّل الهادئ والنظيف، وليالي رمضان تسمح بالعود والبخور، والعيد للفخم.</p>`],
 };
 let lastFocus=null;
 function openSheet(k){
@@ -959,12 +1087,33 @@ async function fetchWx(lat,lon){
     return {T:cur.temperature_2m,H:typeof cur.relative_humidity_2m==='number'?cur.relative_humidity_2m:50};
   }finally{clearTimeout(t)}
 }
+function saveWx(){if(S.wx&&/live/.test(S.wx.src))store.set('wx',{T:S.wx.T,H:S.wx.H,src:S.wx.src,city:S.wx.city?S.wx.city.id:null,at:+S.wx.at,lat:S.geo?S.geo.lat:null,lon:S.geo?S.geo.lon:null})}
+function restoreWx(){
+  const w=store.get('wx',null);
+  if(!w||typeof w.T!=='number'||typeof w.at!=='number'||Date.now()-w.at>60*60e3)return;
+  S.wx={T:w.T,H:typeof w.H==='number'?w.H:50,src:w.src==='live'?'live':'citylive',city:cityById(w.city),at:new Date(w.at)};
+  if(S.wx.src==='citylive'&&!S.wx.city){S.wx=null;return}
+  if(typeof w.lat==='number'&&typeof w.lon==='number')S.geo={lat:w.lat,lon:w.lon};
+}
+let refreshing=false;
+async function refreshWx(force){
+  if(refreshing||!S.wx||!/live/.test(S.wx.src))return;
+  if(!force&&Date.now()-S.wx.at<30*60e3)return;
+  refreshing=true;
+  try{
+    if(S.wx.src==='live'&&S.geo){const w=await fetchWx(S.geo.lat,S.geo.lon);S.wx={...S.wx,...w,at:new Date()};saveWx()}
+    else await cityLive();
+    if(force)toast(S.wx?'حدّثنا الطقس':'ما قدرنا نحدّث الطقس الحين');
+  }catch(e){if(force)toast('ما قدرنا نحدّث الطقس الحين')}
+  finally{refreshing=false;renderAll()}
+}
 async function cityLive(){
   const city=cityById(S.city);if(!city){S.wx=null;return false}
-  try{const w=await fetchWx(city.lat,city.lon);S.wx={...w,src:'citylive',city,at:new Date()};return true}
+  try{const w=await fetchWx(city.lat,city.lon);S.wx={...w,src:'citylive',city,at:new Date()};saveWx();return true}
   catch(e){S.wx=null;return false}
 }
 async function initWeather(fromSheet){
+  const prev=S.wx;
   S.wxState='loading';if(!fromSheet)renderToday();
   const msg=t=>{const m=$('#loc-msg');if(m)m.textContent=t};
   try{
@@ -973,13 +1122,14 @@ async function initWeather(fromSheet){
     try{
       const w=await fetchWx(co.latitude,co.longitude);
       S.wx={...w,src:'live',city:nearestCity(co.latitude,co.longitude,60),at:new Date()};
-      delete S.ov.T;delete S.ov.H;
+      delete S.ov.T;delete S.ov.H;saveWx();
       msg('تم، صار الطقس مباشر من موقعك.');
     }catch(e){S.wx=null;await cityLive();msg('عرفنا موقعك بس ما قدرنا نجيب الطقس من هنا، فقدّرناه من أقرب مدينة.')}
   }catch(e){
     await cityLive();
     msg('المتصفح ما سمح بالوصول للموقع من داخل هذي الصفحة. اختر مدينتك من القائمة.');
   }
+  if(!S.wx&&prev&&/live/.test(prev.src)&&Date.now()-prev.at<60*60e3)S.wx=prev;   // آخر قراءة مباشرة إذا ما فيه نت
   S.wxState='done';S.skip.clear();renderAll();
 }
 
@@ -989,7 +1139,7 @@ document.addEventListener('click',e=>{
   if(e.target===sh){closeSheet();return}
   const t=e.target.closest('button');if(!t)return;
   const d=t.dataset;
-  if(d.sheet){openSheet(d.sheet);return}
+  if(d.sheet){if(!store.get('tipSeen',false)){store.set('tipSeen',true);$('#tip').hidden=true}openSheet(d.sheet);return}
   if(d.set){const i=d.set.indexOf(':');setOv(d.set.slice(0,i),d.set.slice(i+1));closeSheet();return}
   if(d.occ){S.occ=d.occ;S.skip.clear();renderToday();return}
   if(d.g){S.gender=d.g;store.set('gender',S.gender);S.skip.clear();renderAll();return}
@@ -1026,6 +1176,19 @@ document.addEventListener('click',e=>{
     case 'pick':$('#file').value='';$('#file').click();break;
     case 'rmphoto':removePhoto(d.id);break;
     case 'wx-auto':delete S.ov.T;delete S.ov.H;S.skip.clear();renderAll();break;
+    case 'wx-refresh':refreshWx(true);break;
+    case 'own':{
+      const id=d.id,had=S.owned.has(id);
+      if(had)S.owned.delete(id);else S.owned.add(id);
+      store.set('owned',[...S.owned]);
+      if(!S.owned.size&&S.mineOnly){S.mineOnly=false;store.set('mineOnly',false)}
+      toast(had?'شلناه من عطورك':'أضفناه لعطورك، وتقدر ترشّح منها بس');
+      renderAll();break;}
+    case 'mine':S.mineOnly=!S.mineOnly;store.set('mineOnly',S.mineOnly);S.skip.clear();renderToday();break;
+    case 'libmine':S.libMine=!S.libMine;renderList();break;
+    case 'share':shareRec(d.id);break;
+    case 'install':installApp();break;
+    case 'noinstall':store.set('noInstall',true);$('#install').hidden=true;break;
     case 'locate':{const m=$('#loc-msg');if(m)m.textContent='نطلب إذن الموقع…';initWeather(true);break;}
   }
 });
@@ -1052,20 +1215,6 @@ async function savePhoto(id,src){
     const g=cv.getContext('2d'),k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
     g.fillStyle='#f5f0ea';g.fillRect(0,0,W,H);
     g.drawImage(img,(W-w)/2,(H-h)/2,w,h);
-    if(C.db&&C.assets){
-      try{
-        const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85));
-        const a=await C.assets.upload(blob);
-        const src2=typeof a.url==='string'&&(a.url.startsWith('/_blob/')||a.url.startsWith('https://'))?a.url:'/_blob/'+a.id;
-        const old=C.map[id];
-        await C.db.doc('photos/'+id).set({asset:a.id,url:src2,at:Date.now()});
-        C.map={...C.map,[id]:{asset:a.id,src:src2}};
-        if(old&&old.asset!==a.id)C.assets.delete(old.asset).catch(()=>{});
-        try{localStorage.removeItem(IMG+id)}catch(e){}
-        delete S.imgs[id];
-        done('أضفنا الصورة، وبتطلع لك في كل أجهزتك');return;
-      }catch(e){/* نكمل بالحفظ المحلي */}
-    }
     const c2=document.createElement('canvas');c2.width=300;c2.height=450;c2.getContext('2d').drawImage(cv,0,0,300,450);
     const data=c2.toDataURL('image/jpeg',.8);
     try{localStorage.setItem(IMG+id,data)}catch(e){toast('مساحة التخزين في المتصفح ممتلئة، احذف بعض الصور');return}
@@ -1074,11 +1223,6 @@ async function savePhoto(id,src){
   finally{if(url)URL.revokeObjectURL(url);const z2=$('#paste');if(z2)z2.classList.remove('busy')}
 }
 async function removePhoto(id){
-  const old=C.map[id];
-  if(old&&C.db){
-    try{await C.db.doc('photos/'+id).delete();const m={...C.map};delete m[id];C.map=m;if(C.assets)C.assets.delete(old.asset).catch(()=>{})}
-    catch(e){toast('ما قدرنا نحذف الصورة، جرّب بعد شوي');return}
-  }
   try{localStorage.removeItem(IMG+id)}catch(e){}
   delete S.imgs[id];done('حذفنا الصورة');
 }
@@ -1110,28 +1254,46 @@ document.addEventListener('error',e=>{
   const box=t.closest('article,details');t.outerHTML=bottle(p);
   if(box)box.querySelectorAll('.credit').forEach(c=>c.remove());
 },true);
-async function initCloud(){
-  const cl=window.claude;if(!cl||typeof cl.use!=='function')return;
-  try{
-    const [db,assets]=await Promise.all([cl.use('db'),cl.use('assets').catch(()=>null)]);
-    if(!db)return;
-    C.db=db;C.assets=assets||null;
-    db.collection('photos').onSnapshot(snap=>{
-      const m={};
-      snap.docs.forEach(d=>{const v=d.data();if(!v||typeof v.asset!=='string')return;const u=typeof v.url==='string'&&(v.url.startsWith('/_blob/')||v.url.startsWith('https://'))?v.url:'/_blob/'+v.asset;m[d.id]={asset:v.asset,src:u}});
-      const changed=JSON.stringify(m)!==JSON.stringify(C.map);C.map=m;if(changed)renderAll();
-    },()=>{});
-  }catch(e){}
-}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 let lastKey=timeOf(new Date().getHours())+dkey(new Date());
-const tick=()=>{const k=timeOf(new Date().getHours())+dkey(new Date());if(k!==lastKey){lastKey=k;S.skip.clear();renderAll()}else renderCtx(ctx())};
+const tick=()=>{const k=timeOf(new Date().getHours())+dkey(new Date());if(k!==lastKey){lastKey=k;S.skip.clear();renderAll()}else renderCtx(ctx());refreshWx(false)};
 setInterval(()=>{if(!document.hidden)tick()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
+/* ===== مشاركة الترشيح ===== */
+async function shareRec(id){
+  const c=ctx(),p=PERFUMES.find(x=>x.id===id);if(!p)return;
+  const url=location.origin+location.pathname;
+  const text=`عطري المقترح الحين: ${p.n} من ${p.b}\n${reasonFor(p,c).replace(/[\u2066-\u2069]/g,'')}\n\nجرّب «عطر اليوم»:`;
+  if(navigator.share){try{await navigator.share({title:'عطر اليوم',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('نسخنا الترشيح، الصقه لصديقك')}
+  catch(e){toast('ما قدرنا ننسخ، انسخ رابط الصفحة من المتصفح')}
+}
+/* ===== التثبيت على الشاشة الرئيسية ===== */
+let deferredInstall=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,iosSafari=/iphone|ipad|ipod/i.test(ua)&&/safari/i.test(ua)&&!/crios|fxios|edgios/i.test(ua);
+function showInstall(){
+  if(standalone()||store.get('noInstall',false))return;
+  if(!deferredInstall&&!iosSafari)return;
+  if(!deferredInstall){$('#install-t').textContent='ثبّته على شاشتك: من زر المشاركة اختر «إضافة إلى الشاشة الرئيسية».';$('#install-b').hidden=true}
+  $('#install').hidden=false;
+}
+async function installApp(){
+  if(!deferredInstall)return;
+  deferredInstall.prompt();
+  const r=await deferredInstall.userChoice.catch(()=>null);
+  deferredInstall=null;$('#install').hidden=true;
+  if(r&&r.outcome==='accepted')toast('تم التثبيت');
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstall()});
+addEventListener('appinstalled',()=>{$('#install').hidden=true});
+setTimeout(showInstall,4000);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
+restoreWx();
 renderToday();
 initWeather(false);
-initCloud();
 }
 }
 </script>
