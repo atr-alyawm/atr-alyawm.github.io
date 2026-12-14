@@ -2,7 +2,7 @@
    الصفحة: من الشبكة أولاً (عشان التحديثات توصل على طول) وإذا ما فيه نت من النسخة المحفوظة.
    الأيقونات والخطوط والصور: من المحفوظ فوراً، وتتحدّث بالخلفية.
    الطقس (Open-Meteo): دائماً من الشبكة. */
-const V = 'atr-v3';
+const V = 'atr-v4';
 const RT = V + '-rt';
 const SHELL = ['./', './manifest.webmanifest', './favicon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const CACHE_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|upload\.wikimedia\.org|live\.staticflickr\.com)$/;
