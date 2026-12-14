@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عطر اليوم</title>
-<meta name="claude:search" content="تطبيق عربي يرشّح أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس ونوع اليوم والمناسبة، ويراعي رمضان والعيد. تختار المناسبة بضغطة فتظهر بطاقة ترشيح رئيسية مع بدائل وسبب لكل عطر ومؤشرات الثبات والفوحان، وتقدر تتصفح وتبحث في مئة عطر مشهور، مع رسمة قارورة لكل عطر، وتقدر تضيف صورة حقيقية لأي عطر باللصق أو من جهازك فتطلع مكان الرسمة. واجهة فخمة بألوان العود والورد مع وضع داكن، أشبه بمستشار عطور شخصي أو دليل عطور.">
+<meta name="claude:search" content="تطبيق عربي يرشّح أنسب عطر للحظة الحالية حسب الوقت والموسم والطقس ونوع اليوم والمناسبة، ويراعي رمضان والعيد. تختار المناسبة بضغطة فتظهر بطاقة ترشيح رئيسية مع بدائل وسبب لكل عطر ومؤشرات الثبات والفوحان، وتقدر تتصفح وتبحث في العطور، ولكل عطر صورة حقيقية برخصة مفتوحة. واجهة فخمة بألوان العود والورد مع وضع داكن، أشبه بمستشار عطور شخصي أو دليل عطور.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
@@ -189,7 +189,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px;margin:4px 0 12
 <footer class="wrap foot">
   <p>البيانات تقريبية ومبنية على المعرفة العامة بأسلوب تصويت مجتمع Fragrantica، وليست مسحوبة منه.</p>
   <p>الطقس المباشر من Open-Meteo عند توفره، وإلا فهو تقدير من متوسطات المدينة الشهرية أو من الموسم.</p>
-  <p>صور العطور من Wikimedia Commons وOpenverse برخص مفتوحة (CC0 وCC BY وCC BY-SA)، واسم المصوّر والرخصة تحت كل صورة. العطور اللي ما لها صورة مفتوحة تظهر برسمة قارورة توضيحية.</p>
+  <p>صور العطور من Wikimedia Commons وOpenverse برخص مفتوحة (CC0 وCC BY وCC BY-SA)، واسم المصوّر والرخصة تحت كل صورة. التطبيق يعرض بس العطور اللي لها صورة متوفرة، وتنضاف عطور جديدة تلقائياً كل ما لقينا لها صورة.</p>
   <p>أسماء العطور والماركات ملك أصحابها، والتطبيق غير تابع لأي ماركة.</p>
 </footer>
 <div id="sheet" class="sheet" hidden>
@@ -583,7 +583,7 @@ const STR_AR=['','خفيف جداً','خفيف','متوسط','قوي','قوي ج
 
 /* بناء ملف كل عطر من الـ accords */
 const AW=[1,.8,.65,.5,.4], TRAITS=['heat','clean','deep','sexy','lux','heavy'];
-const PERFUMES=RAW.map(r=>{
+const ALL_PERFUMES=RAW.map(r=>{
   const [n,b,y,g,accS,top,heart,base,s,dn,lon,sil,str]=r;
   const acc=accS.split('|').filter(a=>ACC[a]);
   const pr={heat:0,clean:0,deep:0,sexy:0,lux:0,heavy:0};let sw=0;
@@ -596,6 +596,11 @@ const PERFUMES=RAW.map(r=>{
   const search=normAr([n,b,y,top,heart,base,GENDER_AR[g],TIER_AR[tier],...acc,...acc.map(a=>ACC[a][0])].join(' '));
   return {id,n,b,y,g,acc,top,heart,base,s,dn,lon,sil,str,pr,tier,h:hash(id),search};
 });
+/* نعرض فقط العطور اللي لها صورة متوفرة (صورتها أو صورة عطر من نفس الماركة يبدأ اسمه بنفس الكلمة).
+   الباقي يبقى في القائمة الكاملة، ويظهر تلقائياً أول ما تنضاف له صورة في IMAGE_SOURCES. */
+const firstWord=n=>{const w=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ');while(w.length>1&&['le','la','les','l','the','un','une'].includes(w[0]))w.shift();return w[0]};
+const hasImg=p=>IMAGE_SOURCES.order.some(k=>IMAGE_SOURCES[k]&&IMAGE_SOURCES[k][p.id]);
+const PERFUMES=ALL_PERFUMES.filter(p=>hasImg(p)||ALL_PERFUMES.some(q=>q!==p&&q.b===p.b&&firstWord(q.n)===firstWord(p.n)&&hasImg(q)));
 
 /* ===== التخزين المحلي (داخل try/catch دائماً) ===== */
 const store={
@@ -816,7 +821,6 @@ const photoSrc=id=>C.map[id]?C.map[id].src:(S.imgs[id]||'');   // صورة أض�
 const BAD=new Set();   // صور فشل تحميلها في هذه الجلسة
 const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:(typeof u==='string'&&/^http:\/\/creativecommons\.org\//.test(u)?u.replace('http:','https:'):'');
 /* عطرين من نفس الماركة ويبدأ اسمهم بنفس الكلمة (مثل Sauvage وSauvage Elixir) يتشاركون الصورة المتوفرة */
-const firstWord=n=>{const w=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ');while(w.length>1&&['le','la','les','l','the','un','une'].includes(w[0]))w.shift();return w[0]};
 const FAMILY={};
 PERFUMES.forEach(p=>{FAMILY[p.id]=PERFUMES.filter(q=>q.id!==p.id&&q.b===p.b&&firstWord(q.n)===firstWord(p.n))});
 function ownImage(id){
@@ -836,8 +840,6 @@ function credit(p){
   const lic=safeUrl(im.licenseUrl),pg=safeUrl(im.page);
   return `<p class="credit">${im.family?`صورة ${esc(im.family)} من نفس العائلة · `:''}صورة: ${esc(im.author||'غير معروف')} · ${lic?`<a href="${esc(lic)}" target="_blank" rel="noopener">${esc(im.license)}</a>`:esc(im.license)}${pg?` · <a href="${esc(pg)}" target="_blank" rel="noopener">${esc(im.via||'المصدر')}</a>`:''}</p>`;
 }
-const imgSearch=p=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.b+' '+p.n+' perfume')}`;
-const extLink=(p,t)=>`<a class="ext" href="${imgSearch(p)}" target="_blank" rel="noopener">${t} ↗</a>`;
 const badges=(p,n)=>`<div class="bd">${p.acc.slice(0,n).map(a=>`<span style="background:${ACC[a][2]};color:${inkOn(ACC[a][2])}">${ACC[a][0]}</span>`).join('')}</div>`;
 const meter=(label,v,max,txt)=>`<div class="m"><span>${label}</span><i>${Array.from({length:max},(_,i)=>`<b class="${i<v?'on':''}"></b>`).join('')}</i><em>${txt}</em></div>`;
 const meters=p=>`<div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}</div>`;
@@ -852,11 +854,11 @@ function actions(x){
 }
 function heroHTML(x,c){
   const p=x.p;
-  return `<article class="hero" style="--c1:${ACC[p.acc[0]][2]}"><div class="ht"><div><span class="rank">الترشيح الأول · ملاءمة ${ltr(pct(x.s)+'%')}</span><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,5)}${extLink(p,'شوف صور العطر')}${credit(p)}</div><div class="hb"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}<span>${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</span></button></div></div>${meters(p)}<p class="why"><b>ليش هذا العطر؟</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+  return `<article class="hero" style="--c1:${ACC[p.acc[0]][2]}"><div class="ht"><div><span class="rank">الترشيح الأول · ملاءمة ${ltr(pct(x.s)+'%')}</span><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,5)}${credit(p)}</div><div class="hb"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}<span>${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</span></button></div></div>${meters(p)}<p class="why"><b>ليش هذا العطر؟</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
 }
 function altHTML(x,c){
   const p=x.p;
-  return `<article class="alt"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}</button><div><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,3)}${meters(p)}${extLink(p,'صور العطر')}${credit(p)}</div><p class="why"><b>ليش؟ · ملاءمة ${ltr(pct(x.s)+'%')}</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
+  return `<article class="alt"><button class="pic" data-act="photo" data-id="${p.id}" aria-label="${photoSrc(p.id)?'غيّر':'أضف'} صورة ${esc(p.n)}">${pic(p)}</button><div><h3 class="nm lat" dir="ltr">${esc(p.n)}</h3>${brandLine(p)}${badges(p,3)}${meters(p)}${credit(p)}</div><p class="why"><b>ليش؟ · ملاءمة ${ltr(pct(x.s)+'%')}</b>${esc(reasonFor(p,c))}</p>${wornLine(x)}${actions(x)}</article>`;
 }
 function hijriChip(c){
   if(c.hijri==='ramadan')return `رمضان · ${c.ramadanDay?'نهار':'ليل'}`;
@@ -892,7 +894,7 @@ function renderToday(){
 }
 function itemHTML(x,c){
   const p=x.p,sb=(lab,v)=>`<div class="bar"><span>${lab}<em>${v}</em></span><i><b style="width:${v}%"></b></i></div>`;
-  return `<details class="it" data-id="${p.id}"><summary><span class="th">${pic(p)}</span><span class="t"><b dir="ltr">${esc(p.n)}</b><small><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]} · ${TIER_AR[p.tier]}</small></span><span class="pct">${ltr(pct(x.s)+'%')}</span></summary><div class="det">${imgFor(p)?`<div class="big-ph">${pic(p)}${credit(p)}</div>`:''}${badges(p,5)}<div class="notes"><div><span class="mute">الافتتاحية</span><span class="lat" dir="ltr">${esc(p.top)}</span></div><div><span class="mute">القلب</span><span class="lat" dir="ltr">${esc(p.heart)}</span></div><div><span class="mute">القاعدة</span><span class="lat" dir="ltr">${esc(p.base)}</span></div></div><div class="bars">${['ربيع','صيف','خريف','شتاء'].map((l,i)=>sb(l,p.s[i])).join('')}</div><div class="bars two">${sb('نهار',p.dn[0])}${sb('ليل',p.dn[1])}</div><div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}${meter('القوة',p.str,5,STR_AR[p.str])}</div>${actions(x)}<div class="prow"><button data-act="photo" data-id="${p.id}">${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</button>${photoSrc(p.id)?`<button data-act="rmphoto" data-id="${p.id}">احذف الصورة</button>`:''}${extLink(p,'شوف صور العطر')}</div></div></details>`;
+  return `<details class="it" data-id="${p.id}"><summary><span class="th">${pic(p)}</span><span class="t"><b dir="ltr">${esc(p.n)}</b><small><span class="lat" dir="ltr">${esc(p.b)}</span> · ${p.y} · ${GENDER_AR[p.g]} · ${TIER_AR[p.tier]}</small></span><span class="pct">${ltr(pct(x.s)+'%')}</span></summary><div class="det">${imgFor(p)?`<div class="big-ph">${pic(p)}${credit(p)}</div>`:''}${badges(p,5)}<div class="notes"><div><span class="mute">الافتتاحية</span><span class="lat" dir="ltr">${esc(p.top)}</span></div><div><span class="mute">القلب</span><span class="lat" dir="ltr">${esc(p.heart)}</span></div><div><span class="mute">القاعدة</span><span class="lat" dir="ltr">${esc(p.base)}</span></div></div><div class="bars">${['ربيع','صيف','خريف','شتاء'].map((l,i)=>sb(l,p.s[i])).join('')}</div><div class="bars two">${sb('نهار',p.dn[0])}${sb('ليل',p.dn[1])}</div><div class="ms">${meter('الثبات',p.lon,5,LON_AR[p.lon])}${meter('الفوحان',p.sil,4,SIL_AR[p.sil])}${meter('القوة',p.str,5,STR_AR[p.str])}</div>${actions(x)}<div class="prow"><button data-act="photo" data-id="${p.id}">${photoSrc(p.id)?'غيّر الصورة':'أضف صورة حقيقية'}</button>${photoSrc(p.id)?`<button data-act="rmphoto" data-id="${p.id}">احذف الصورة</button>`:''}</div></div></details>`;
 }
 function renderList(){
   const c=ctx(),q=normAr($('#q').value.trim()),sort=$('#sort').value;
@@ -918,7 +920,7 @@ const SHEETS={
   city:c=>['المدينة',`<div class="opts">${CITIES.map(x=>`<button data-city="${x.id}" aria-pressed="${(S.city||(c.wx.city&&c.wx.city.id))===x.id}">${x.ar}</button>`).join('')}</div><button class="btn wide" data-act="locate">استخدم موقعي الحالي</button><p class="hint" id="loc-msg">نحاول نجيب الطقس المباشر للمدينة، وإذا ما تيسّر نقدّره من متوسطاتها الشهرية.</p>`],
   photo:c=>{
     const p=PERFUMES.find(x=>x.id===S.photoFor);if(!p)return ['صورة العطر',''];
-    return [`صورة ${p.n}`,`<ol class="steps"><li>افتح صور العطر واختر الصورة اللي تعجبك.<a class="btn wide go" href="${imgSearch(p)}" target="_blank" rel="noopener">افتح صور ${esc(p.n)} ↗</a></li><li>اضغط على الصورة مطوّلاً واختر «نسخ».</li><li>ارجع هنا، اضغط على المربع مطوّلاً واختر «لصق».<div id="paste" class="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="الصق الصورة هنا" data-ph="الصق الصورة هنا"></div></li></ol><button class="btn wide" data-act="pick">أو اختر صورة محفوظة في جهازك</button>${photoSrc(p.id)?`<button class="btn wide" data-act="rmphoto" data-id="${p.id}">احذف الصورة الحالية</button>`:''}<p class="hint">${C.db&&C.assets?'الصورة تنحفظ مع التطبيق وتطلع لك في كل أجهزتك.':'الصورة تنحفظ في هذا المتصفح.'} وفي الكمبيوتر تقدر تسحبها وترميها هنا.</p>`];
+    return [`صورة ${p.n}`,`<p class="hint" style="margin-top:0">الصق صورة نسختها، أو اختر صورة من جهازك، وتطلع مكان الصورة الحالية لهذا العطر عندك.</p><div id="paste" class="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="الصق الصورة هنا" data-ph="اضغط هنا مطوّلاً واختر «لصق»"></div><button class="btn wide" data-act="pick">أو اختر صورة محفوظة في جهازك</button>${photoSrc(p.id)?`<button class="btn wide" data-act="rmphoto" data-id="${p.id}">احذف الصورة الحالية</button>`:''}<p class="hint">${C.db&&C.assets?'الصورة تنحفظ مع التطبيق وتطلع لك في كل أجهزتك.':'الصورة تنحفظ في هذا المتصفح.'} وفي الكمبيوتر تقدر تسحبها وترميها هنا.</p>`];
   },
   hijri:c=>['التقويم الهجري',`<p class="hint" style="margin-top:0">${c.hj?`اليوم ${c.hj.label} ${c.hj.year}هـ حسب تقويم أم القرى.`:'متصفحك ما يدعم تقويم أم القرى، فاختر يدوياً.'}</p><div class="opts" style="margin-top:12px">${opt('hijri:none','يوم عادي',S.ov.hijri==='none')}${opt('hijri:ramadan','رمضان',S.ov.hijri==='ramadan')}${opt('hijri:eid','عيد',S.ov.hijri==='eid')}${opt('hijri:auto','تلقائي',!S.ov.hijri)}</div><p class="hint">نهار رمضان يفضّل الهادئ والنظيف، وليالي رمضان تسمح بالعود والبخور، والعيد للفخم.</p>`],
 };
